@@ -821,6 +821,16 @@
     return lines.join('\n');
   }
 
+  function formatAI(text) {
+    var e = esc(text);
+    e = e.replace(/```([a-zA-Z]*)\n([\s\S]*?)```/g, function (_, lang, code) {
+      return '<pre class="ai-code">' + code.replace(/\n$/, '') + '</pre>';
+    });
+    e = e.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    e = e.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    return e;
+  }
+
   async function requestAI() {
     var base = $('#aiBase').value.trim().replace(/\/+$/, '');
     var model = $('#aiModel').value.trim();
@@ -867,7 +877,7 @@
         }
         throw new Error('模型没有返回内容');
       }
-      out.textContent = content;
+      out.innerHTML = formatAI(content);
     } catch (err) {
       out.textContent = '调用失败：' + (err.message || err) + '\n\n' + localReview();
     } finally {
