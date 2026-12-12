@@ -396,6 +396,7 @@
       '<div class="actions">' +
         (fixable && state.tab !== 'fix' ? '<button class="btn-fix" type="button" data-act="fix">一键修复 ' + fixable + ' 处</button>' : '') +
         '<button class="btn-ghost" type="button" data-act="ai">AI 点评</button>' +
+        '<button class="btn-ghost" type="button" data-act="share">分享卡</button>' +
         '<button class="btn-ghost" type="button" data-act="copy">复制报告</button>' +
         '<button class="btn-ghost" type="button" data-act="download">下载报告</button>' +
       '</div>' +
@@ -502,8 +503,160 @@
     ta.remove();
   }
 
-  function downloadReport() {
+  function truncate(s, n) {
+    s = String(s || '');
+    return s.length > n ? s.slice(0, n) + '…' : s;
+  }
+
+  function makeShareCard() {
     var r = state.result;
+    if (!r) return null;
+    var W = 1080, H = 1350;
+    var c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    var g = c.getContext('2d');
+    var ui = '"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+    var mono = '"Cascadia Code",Consolas,monospace';
+    var color = r.score >= 90 ? '#c8f751' : r.score >= 75 ? '#d9f99d' : r.score >= 60 ? '#fbbf24' : '#ff7a6b';
+
+    g.fillStyle = '#0a0e14';
+    g.fillRect(0, 0, W, H);
+    var glow = g.createRadialGradient(0, 0, 0, 0, 0, 900);
+    glow.addColorStop(0, 'rgba(200,247,81,0.16)');
+    glow.addColorStop(1, 'rgba(200,247,81,0)');
+    g.fillStyle = glow;
+    g.fillRect(0, 0, W, H);
+    var glow2 = g.createRadialGradient(W, H, 0, W, H, 760);
+    glow2.addColorStop(0, 'rgba(94,234,212,0.10)');
+    glow2.addColorStop(1, 'rgba(94,234,212,0)');
+    g.fillStyle = glow2;
+    g.fillRect(0, 0, W, H);
+
+    g.strokeStyle = 'rgba(255,255,255,0.035)';
+    g.lineWidth = 1;
+    for (var x = 0; x < W; x += 72) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (var y = 0; y < H; y += 72) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+
+    function rr(px, py, pw, ph, rad) {
+      g.beginPath();
+      g.moveTo(px + rad, py);
+      g.arcTo(px + pw, py, px + pw, py + ph, rad);
+      g.arcTo(px + pw, py + ph, px, py + ph, rad);
+      g.arcTo(px, py + ph, px, py, rad);
+      g.arcTo(px, py, px + pw, py, rad);
+      g.closePath();
+    }
+
+    rr(72, 72, 64, 64, 16);
+    g.fillStyle = '#c8f751';
+    g.fill();
+    g.fillStyle = '#0a1204';
+    g.font = '700 30px ' + mono;
+    g.textAlign = 'center';
+    g.fillText('</>', 104, 115);
+    g.textAlign = 'left';
+    g.fillStyle = '#e9eff6';
+    g.font = '650 36px ' + ui;
+    g.fillText('代码体检', 156, 108);
+    g.fillStyle = '#8b97a8';
+    g.font = '22px ' + ui;
+    g.fillText('交作业前，先跑一遍', 156, 142);
+
+    g.fillStyle = '#8b97a8';
+    g.font = '22px ' + ui;
+    g.fillText('体检得分', 72, 262);
+
+    g.font = '700 200px ' + ui;
+    var scoreText = String(r.score);
+    var sw = g.measureText(scoreText).width;
+    g.fillStyle = color;
+    g.fillText(scoreText, 72, 458);
+    g.fillStyle = '#5d6979';
+    g.font = '28px ' + ui;
+    g.fillText('/ 100', 72 + sw + 18, 448);
+
+    var letter = r.syntax ? 'F' : r.score >= 90 ? 'A' : r.score >= 75 ? 'B' : r.score >= 60 ? 'C' : 'D';
+    var title = gradeTitle(r.score, r.syntax);
+    rr(72, 508, 56, 56, 14);
+    g.fillStyle = color;
+    g.fill();
+    g.fillStyle = '#0a1204';
+    g.font = '700 30px ' + ui;
+    g.textAlign = 'center';
+    g.fillText(letter, 100, 546);
+    g.textAlign = 'left';
+    g.fillStyle = '#e9eff6';
+    g.font = '600 32px ' + ui;
+    g.fillText(title, 148, 548);
+
+    g.fillStyle = '#5d6979';
+    g.font = '22px ' + ui;
+    g.fillText(r.issues.length + ' 个问题 · ' + r.tests.length + ' 项测试 · ' + r.metrics.loc + ' 行代码', 72, 600);
+
+    var top = r.issues.slice(0, 3);
+    if (!top.length) {
+      g.fillStyle = '#c8f751';
+      g.font = '600 30px ' + ui;
+      g.fillText('没有发现明显问题，可以交了。', 72, 680);
+    }
+    var sevColor = { high: '#ff6b6b', medium: '#fbbf24', low: '#7aa2ff' };
+    top.forEach(function (it, i) {
+      var iy = 660 + i * 150;
+      g.fillStyle = sevColor[it.severity] || '#7aa2ff';
+      g.fillRect(72, iy - 26, 5, 86);
+      g.fillStyle = '#5d6979';
+      g.font = '22px ' + mono;
+      g.fillText('L' + it.line, 96, iy);
+      g.fillStyle = '#e9eff6';
+      g.font = '600 30px ' + ui;
+      g.fillText(truncate(it.title, 18), 168, iy);
+      g.fillStyle = '#8b97a8';
+      g.font = '21px ' + ui;
+      g.fillText(truncate(it.message, 34), 168, iy + 36);
+    });
+
+    g.strokeStyle = 'rgba(255,255,255,0.08)';
+    g.beginPath();
+    g.moveTo(72, 1190);
+    g.lineTo(W - 72, 1190);
+    g.stroke();
+
+    g.fillStyle = '#e9eff6';
+    g.font = '26px ' + mono;
+    g.fillText('slf499.github.io/codecheck', 72, 1250);
+    g.fillStyle = '#5d6979';
+    g.font = '20px ' + ui;
+    g.fillText('浏览器内运行 · 代码不上传 · 报告可复现', 72, 1290);
+    g.textAlign = 'right';
+    g.fillStyle = '#c8f751';
+    g.font = '600 22px ' + ui;
+    g.fillText('CODE CHECK', W - 72, 1290);
+    g.textAlign = 'left';
+
+    return c.toDataURL('image/png');
+  }
+
+  function showShareCard() {
+    if (!state.result) { toast('先体检一次，再生成分享卡'); return; }
+    var url = makeShareCard();
+    if (!url) return;
+    var r = state.result;
+    openModal(
+      '<div class="modal-bg" data-close></div>' +
+      '<div class="modal-panel">' +
+        '<div class="modal-head"><h2>分享卡</h2><button class="modal-close" type="button" data-close>✕</button></div>' +
+        '<p class="desc">保存图片，发到班级群/朋友圈，让同学也先体检一下。</p>' +
+        '<img class="share-img" src="' + url + '" alt="代码体检分享卡">' +
+        '<div class="modal-actions">' +
+          '<a class="btn-fix" style="text-align:center;text-decoration:none" download="代码体检-' + r.score + '分.png" href="' + url + '">保存图片</a>' +
+          '<button class="btn-ghost" type="button" data-close>关闭</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function downloadReport() {    var r = state.result;
     if (!r) return;
     var rows = r.issues.map(function (i) {
       return '<li><b>L' + i.line + ' · ' + esc(i.title) + '</b><br>' + esc(i.message) + '<br><i>' + esc(i.hint) + '</i></li>';
@@ -665,6 +818,7 @@
       if (act === 'fix') { prepareFix(); return; }
       if (act === 'apply') { applyFix(); return; }
       if (act === 'copy') { copyReport(); return; }
+      if (act === 'share') { showShareCard(); return; }
       if (act === 'download') { downloadReport(); return; }
       if (act === 'ai') { openAIModal(); return; }
       if (act === 'tab') {
