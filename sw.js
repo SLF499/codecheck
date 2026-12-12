@@ -5,7 +5,7 @@
  */
 'use strict';
 
-const CACHE = 'codecheck-v7';
+const CACHE = 'codecheck-v8';
 const SHELL = [
   './',
   './index.html',
