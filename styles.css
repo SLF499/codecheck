@@ -364,6 +364,20 @@ kbd {
   line-height: 1.7;
 }
 .intro-score b { color: var(--ink-2); font-weight: 600; }
+.engine-loading {
+  display: flex;
+  gap: 11px;
+  margin-top: 14px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid rgba(200, 247, 81, 0.2);
+  background: rgba(200, 247, 81, 0.045);
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.engine-loading b { color: var(--ink-2); font-size: 12px; font-weight: 600; }
+.engine-loading .spinner { width: 16px; height: 16px; margin-top: 2px; }
 .intro-note { margin-top: 16px; font-size: 11px; color: var(--faint); line-height: 1.7; }
 .report-foot {
   display: flex;
