@@ -56,8 +56,33 @@
   }
 
   async function initEngine() {
+    var py = null;
     try {
-      var py = await loadPyodide({ indexURL: './pyodide/' });
+      if (typeof loadPyodide !== 'function') throw new Error('CDN loader missing');
+      py = await loadPyodide({ indexURL: 'https://unpkg.com/pyodide@0.28.0/' });
+    } catch (cdnErr) {
+      console.warn('CDN Pyodide failed, falling back to local copy', cdnErr);
+      setEngine('', '切换备用引擎…');
+      try {
+        if (typeof loadPyodide !== 'function') {
+          await new Promise(function (resolve, reject) {
+            var s = document.createElement('script');
+            s.src = './pyodide/pyodide.js';
+            s.onload = resolve;
+            s.onerror = function () { reject(new Error('本地 Pyodide 加载失败')); };
+            document.head.appendChild(s);
+          });
+        }
+        py = await loadPyodide({ indexURL: './pyodide/' });
+      } catch (localErr) {
+        console.error(localErr);
+        setEngine('error', 'Python 引擎加载失败');
+        btnRun.querySelector('span').textContent = '引擎未就绪';
+        renderEngineError(localErr);
+        return;
+      }
+    }
+    try {
       var analyzer = await (await fetch('analyzer.py', { cache: 'no-cache' })).text();
       py.runPython(analyzer);
       state.py = py;
