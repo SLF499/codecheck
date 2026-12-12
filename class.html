@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080a0e">
+<title>班级体检 · 代码体检</title>
+<meta name="description" content="把学生导出的体检报告汇总成班级薄弱点地图：分数分布、高频问题、热力图。全部在浏览器本地完成。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1016'/%3E%3Cpath d='M22 22 12 32l10 10M42 22l10 10-10 10' stroke='%23c8f751' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M36 16 28 48' stroke='%235eead4' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="class.css">
+</head>
+<body class="class-body">
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7 3 12l5 5M16 7l5 5-5 5"/><path d="M13.5 5 10.5 19"/></svg>
+    </span>
+    <div class="brand-text">
+      <strong>班级体检</strong>
+      <span>教师视图 · 本地汇总</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <a class="top-link" href="index.html">← 单份体检</a>
+    <button class="btn-run" id="btnDemoTop" type="button">载入示例班级</button>
+  </div>
+</header>
+
+<main class="class-main">
+
+  <section class="class-empty" id="emptyView">
+    <span class="intro-badge">TEACHER VIEW · 不上传</span>
+    <h1>把全班的体检报告<br>变成一张薄弱点地图</h1>
+    <p class="class-sub">学生用「导出给老师」生成 JSON，你把文件拖进来。分数分布、高频问题、薄弱点热力图会自动汇总——文件只在浏览器里处理。</p>
+    <div class="dropzone" id="dropzone">
+      <div class="dz-icon">⇩</div>
+      <b>拖入 JSON 报告</b>
+      <span>或 <button class="link-btn" id="btnPick" type="button">选择文件</button>（可多选）</span>
+      <em>也支持一次粘贴多份报告</em>
+    </div>
+    <div class="empty-actions">
+      <button class="btn-ghost" id="btnDemo" type="button">先看示例班级（12 人）</button>
+      <a class="btn-ghost" href="index.html">去单份体检 →</a>
+    </div>
+  </section>
+
+  <section id="dashboard" hidden>
+    <div class="class-head">
+      <div>
+        <h1 id="className">班级</h1>
+        <p id="classMeta"></p>
+      </div>
+      <div class="class-actions">
+        <button class="btn-ghost" id="btnImport" type="button">继续导入</button>
+        <button class="btn-ghost" id="btnExport" type="button">导出班级报告</button>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="class-grid">
+      <section class="card">
+        <div class="card-head"><h2>分数分布</h2><span class="muted small" id="distSub"></span></div>
+        <div class="dist" id="scoreDist"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>高频问题</h2><span class="muted small">按出现次数</span></div>
+        <div class="rules" id="topRules"></div>
+      </section>
+    </div>
+
+    <section class="card heat-card">
+      <div class="card-head"><h2>薄弱点热力图</h2><span class="muted small">行 = 问题 · 列 = 学生（按分数排序）</span></div>
+      <div class="heat-scroll"><div class="heatmap" id="heatmap"></div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>学生明细</h2><span class="muted small">点一行看单份报告</span></div>
+      <div class="student-table" id="studentTable"></div>
+    </section>
+
+    <p class="class-foot"><span class="lock">本地</span> 文件只在浏览器内汇总，不会上传；可以导出班级报告发给助教。</p>
+  </section>
+
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="modal" id="modal" aria-hidden="true"></div>
+<input type="file" id="fileInput" accept=".json,application/json" multiple hidden>
+
+<script src="class.js"></script>
+</body>
+</html>

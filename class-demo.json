@@ -1,0 +1,965 @@
+{
+  "class": "2026 级 Python 班（示例数据）",
+  "generatedAt": "2026-12-12T13:17:17.182Z",
+  "students": [
+    {
+      "student": "张三",
+      "score": 23,
+      "issues": [
+        {
+          "rule": "mutable-default",
+          "title": "可变默认参数",
+          "severity": "high",
+          "line": 4,
+          "message": "默认参数在定义时只创建一次，多次调用会共享同一个列表。",
+          "hint": ""
+        },
+        {
+          "rule": "eval-exec",
+          "title": "使用了 eval/exec",
+          "severity": "high",
+          "line": 9,
+          "message": "eval/exec 会执行任意字符串，输入不可信时有安全风险。",
+          "hint": ""
+        },
+        {
+          "rule": "compare-none",
+          "title": "用 == 比较 None",
+          "severity": "medium",
+          "line": 14,
+          "message": "比较 None 应该用 is / is not。",
+          "hint": ""
+        },
+        {
+          "rule": "compare-none",
+          "title": "用 == 比较 None",
+          "severity": "medium",
+          "line": 19,
+          "message": "比较 None 应该用 is / is not。",
+          "hint": ""
+        },
+        {
+          "rule": "bare-except",
+          "title": "裸 except",
+          "severity": "medium",
+          "line": 24,
+          "message": "裸 except 会吞掉 KeyboardInterrupt 等异常。",
+          "hint": ""
+        },
+        {
+          "rule": "range-len",
+          "title": "range(len(...)) 反模式",
+          "severity": "low",
+          "line": 29,
+          "message": "用 enumerate 更清晰。",
+          "hint": ""
+        },
+        {
+          "rule": "unused-import",
+          "title": "未使用的 import",
+          "severity": "low",
+          "line": 34,
+          "message": "导入了但没用，增加阅读负担。",
+          "hint": ""
+        },
+        {
+          "rule": "unused-import",
+          "title": "未使用的 import",
+          "severity": "low",
+          "line": 39,
+          "message": "导入了但没用，增加阅读负担。",
+          "hint": ""
+        },
+        {
+          "rule": "silent-except",
+          "title": "异常被静默吞掉",
+          "severity": "medium",
+          "line": 44,
+          "message": "except 里只有 pass，出问题没有任何痕迹。",
+          "hint": ""
+        }
+      ],
+      "tests": [
+        {
+          "kind": "doctest",
+          "name": "doctest",
+          "status": "fail",
+          "detail": "运行时异常"
+        },
+        {
+          "kind": "smoke",
+          "name": "case_1",
+          "status": "fail",
+          "detail": "运行时异常"
+        },
+        {
+          "kind": "smoke",
+          "name": "case_2",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_3",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_4",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_5",
+          "status": "pass",
+          "detail": ""
+        }
+      ],
+      "coverage": {
+        "pct": 35,
+        "total": 40,
+        "covered": 14,
+        "missed": []
+      }
+    },
+    {
+      "student": "李四",
+      "score": 60,
+      "issues": [
+        {
+          "rule": "mutable-default",
+          "title": "可变默认参数",
+          "severity": "high",
+          "line": 11,
+          "message": "默认参数在定义时只创建一次，多次调用会共享同一个列表。",
+          "hint": ""
+        },
+        {
+          "rule": "compare-none",
+          "title": "用 == 比较 None",
+          "severity": "medium",
+          "line": 16,
+          "message": "比较 None 应该用 is / is not。",
+          "hint": ""
+        },
+        {
+          "rule": "bare-except",
+          "title": "裸 except",
+          "severity": "medium",
+          "line": 21,
+          "message": "裸 except 会吞掉 KeyboardInterrupt 等异常。",
+          "hint": ""
+        },
+        {
+          "rule": "unused-import",
+          "title": "未使用的 import",
+          "severity": "low",
+          "line": 26,
+          "message": "导入了但没用，增加阅读负担。",
+          "hint": ""
+        },
+        {
+          "rule": "range-len",
+          "title": "range(len(...)) 反模式",
+          "severity": "low",
+          "line": 31,
+          "message": "用 enumerate 更清晰。",
+          "hint": ""
+        }
+      ],
+      "tests": [
+        {
+          "kind": "doctest",
+          "name": "doctest",
+          "status": "fail",
+          "detail": "运行时异常"
+        },
+        {
+          "kind": "smoke",
+          "name": "case_1",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_2",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_3",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_4",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_5",
+          "status": "pass",
+          "detail": ""
+        }
+      ],
+      "coverage": {
+        "pct": 45,
+        "total": 40,
+        "covered": 18,
+        "missed": []
+      }
+    },
+    {
+      "student": "王五",
+      "score": 60,
+      "issues": [
+        {
+          "rule": "mutable-default",
+          "title": "可变默认参数",
+          "severity": "high",
+          "line": 18,
+          "message": "默认参数在定义时只创建一次，多次调用会共享同一个列表。",
+          "hint": ""
+        },
+        {
+          "rule": "compare-none",
+          "title": "用 == 比较 None",
+          "severity": "medium",
+          "line": 23,
+          "message": "比较 None 应该用 is / is not。",
+          "hint": ""
+        },
+        {
+          "rule": "compare-none",
+          "title": "用 == 比较 None",
+          "severity": "medium",
+          "line": 28,
+          "message": "比较 None 应该用 is / is not。",
+          "hint": ""
+        },
+        {
+          "rule": "bare-except",
+          "title": "裸 except",
+          "severity": "medium",
+          "line": 33,
+          "message": "裸 except 会吞掉 KeyboardInterrupt 等异常。",
+          "hint": ""
+        },
+        {
+          "rule": "silent-except",
+          "title": "异常被静默吞掉",
+          "severity": "medium",
+          "line": 38,
+          "message": "except 里只有 pass，出问题没有任何痕迹。",
+          "hint": ""
+        }
+      ],
+      "tests": [
+        {
+          "kind": "doctest",
+          "name": "doctest",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_1",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_2",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_3",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_4",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_5",
+          "status": "pass",
+          "detail": ""
+        }
+      ],
+      "coverage": {
+        "pct": 52,
+        "total": 40,
+        "covered": 21,
+        "missed": []
+      }
+    },
+    {
+      "student": "赵六",
+      "score": 72,
+      "issues": [
+        {
+          "rule": "mutable-default",
+          "title": "可变默认参数",
+          "severity": "high",
+          "line": 25,
+          "message": "默认参数在定义时只创建一次，多次调用会共享同一个列表。",
+          "hint": ""
+        },
+        {
+          "rule": "bare-except",
+          "title": "裸 except",
+          "severity": "medium",
+          "line": 30,
+          "message": "裸 except 会吞掉 KeyboardInterrupt 等异常。",
+          "hint": ""
+        },
+        {
+          "rule": "unused-import",
+          "title": "未使用的 import",
+          "severity": "low",
+          "line": 35,
+          "message": "导入了但没用，增加阅读负担。",
+          "hint": ""
+        },
+        {
+          "rule": "unused-import",
+          "title": "未使用的 import",
+          "severity": "low",
+          "line": 40,
+          "message": "导入了但没用，增加阅读负担。",
+          "hint": ""
+        },
+        {
+          "rule": "range-len",
+          "title": "range(len(...)) 反模式",
+          "severity": "low",
+          "line": 45,
+          "message": "用 enumerate 更清晰。",
+          "hint": ""
+        }
+      ],
+      "tests": [
+        {
+          "kind": "doctest",
+          "name": "doctest",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_1",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_2",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_3",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_4",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_5",
+          "status": "pass",
+          "detail": ""
+        }
+      ],
+      "coverage": {
+        "pct": 58,
+        "total": 40,
+        "covered": 23,
+        "missed": []
+      }
+    },
+    {
+      "student": "钱七",
+      "score": 67,
+      "issues": [
+        {
+          "rule": "mutable-default",
+          "title": "可变默认参数",
+          "severity": "high",
+          "line": 32,
+          "message": "默认参数在定义时只创建一次，多次调用会共享同一个列表。",
+          "hint": ""
+        },
+        {
+          "rule": "compare-none",
+          "title": "用 == 比较 None",
+          "severity": "medium",
+          "line": 37,
+          "message": "比较 None 应该用 is / is not。",
+          "hint": ""
+        },
+        {
+          "rule": "unused-import",
+          "title": "未使用的 import",
+          "severity": "low",
+          "line": 42,
+          "message": "导入了但没用，增加阅读负担。",
+          "hint": ""
+        },
+        {
+          "rule": "range-len",
+          "title": "range(len(...)) 反模式",
+          "severity": "low",
+          "line": 5,
+          "message": "用 enumerate 更清晰。",
+          "hint": ""
+        }
+      ],
+      "tests": [
+        {
+          "kind": "doctest",
+          "name": "doctest",
+          "status": "fail",
+          "detail": "运行时异常"
+        },
+        {
+          "kind": "smoke",
+          "name": "case_1",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_2",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_3",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_4",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_5",
+          "status": "pass",
+          "detail": ""
+        }
+      ],
+      "coverage": {
+        "pct": 61,
+        "total": 40,
+        "covered": 24,
+        "missed": []
+      }
+    },
+    {
+      "student": "孙八",
+      "score": 71,
+      "issues": [
+        {
+          "rule": "mutable-default",
+          "title": "可变默认参数",
+          "severity": "high",
+          "line": 39,
+          "message": "默认参数在定义时只创建一次，多次调用会共享同一个列表。",
+          "hint": ""
+        },
+        {
+          "rule": "bare-except",
+          "title": "裸 except",
+          "severity": "medium",
+          "line": 44,
+          "message": "裸 except 会吞掉 KeyboardInterrupt 等异常。",
+          "hint": ""
+        },
+        {
+          "rule": "silent-except",
+          "title": "异常被静默吞掉",
+          "severity": "medium",
+          "line": 7,
+          "message": "except 里只有 pass，出问题没有任何痕迹。",
+          "hint": ""
+        },
+        {
+          "rule": "long-function",
+          "title": "函数过长",
+          "severity": "low",
+          "line": 12,
+          "message": "函数太长，建议拆分。",
+          "hint": ""
+        }
+      ],
+      "tests": [
+        {
+          "kind": "doctest",
+          "name": "doctest",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_1",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_2",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_3",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_4",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_5",
+          "status": "pass",
+          "detail": ""
+        }
+      ],
+      "coverage": {
+        "pct": 66,
+        "total": 40,
+        "covered": 26,
+        "missed": []
+      }
+    },
+    {
+      "student": "周九",
+      "score": 69,
+      "issues": [
+        {
+          "rule": "mutable-default",
+          "title": "可变默认参数",
+          "severity": "high",
+          "line": 4,
+          "message": "默认参数在定义时只创建一次，多次调用会共享同一个列表。",
+          "hint": ""
+        },
+        {
+          "rule": "compare-none",
+          "title": "用 == 比较 None",
+          "severity": "medium",
+          "line": 9,
+          "message": "比较 None 应该用 is / is not。",
+          "hint": ""
+        },
+        {
+          "rule": "complexity",
+          "title": "圈复杂度偏高",
+          "severity": "medium",
+          "line": 14,
+          "message": "分支太多，容易漏测。",
+          "hint": ""
+        }
+      ],
+      "tests": [
+        {
+          "kind": "doctest",
+          "name": "doctest",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_1",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_2",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_3",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_4",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_5",
+          "status": "pass",
+          "detail": ""
+        }
+      ],
+      "coverage": {
+        "pct": 70,
+        "total": 40,
+        "covered": 28,
+        "missed": []
+      }
+    },
+    {
+      "student": "吴十",
+      "score": 82,
+      "issues": [
+        {
+          "rule": "mutable-default",
+          "title": "可变默认参数",
+          "severity": "high",
+          "line": 11,
+          "message": "默认参数在定义时只创建一次，多次调用会共享同一个列表。",
+          "hint": ""
+        },
+        {
+          "rule": "unused-import",
+          "title": "未使用的 import",
+          "severity": "low",
+          "line": 16,
+          "message": "导入了但没用，增加阅读负担。",
+          "hint": ""
+        },
+        {
+          "rule": "unused-import",
+          "title": "未使用的 import",
+          "severity": "low",
+          "line": 21,
+          "message": "导入了但没用，增加阅读负担。",
+          "hint": ""
+        }
+      ],
+      "tests": [
+        {
+          "kind": "doctest",
+          "name": "doctest",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_1",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_2",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_3",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_4",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_5",
+          "status": "pass",
+          "detail": ""
+        }
+      ],
+      "coverage": {
+        "pct": 74,
+        "total": 40,
+        "covered": 30,
+        "missed": []
+      }
+    },
+    {
+      "student": "郑一",
+      "score": 83,
+      "issues": [
+        {
+          "rule": "compare-none",
+          "title": "用 == 比较 None",
+          "severity": "medium",
+          "line": 18,
+          "message": "比较 None 应该用 is / is not。",
+          "hint": ""
+        },
+        {
+          "rule": "bare-except",
+          "title": "裸 except",
+          "severity": "medium",
+          "line": 23,
+          "message": "裸 except 会吞掉 KeyboardInterrupt 等异常。",
+          "hint": ""
+        },
+        {
+          "rule": "range-len",
+          "title": "range(len(...)) 反模式",
+          "severity": "low",
+          "line": 28,
+          "message": "用 enumerate 更清晰。",
+          "hint": ""
+        }
+      ],
+      "tests": [
+        {
+          "kind": "doctest",
+          "name": "doctest",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_1",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_2",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_3",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_4",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_5",
+          "status": "pass",
+          "detail": ""
+        }
+      ],
+      "coverage": {
+        "pct": 78,
+        "total": 40,
+        "covered": 31,
+        "missed": []
+      }
+    },
+    {
+      "student": "王二",
+      "score": 85,
+      "issues": [
+        {
+          "rule": "mutable-default",
+          "title": "可变默认参数",
+          "severity": "high",
+          "line": 25,
+          "message": "默认参数在定义时只创建一次，多次调用会共享同一个列表。",
+          "hint": ""
+        },
+        {
+          "rule": "long-function",
+          "title": "函数过长",
+          "severity": "low",
+          "line": 30,
+          "message": "函数太长，建议拆分。",
+          "hint": ""
+        }
+      ],
+      "tests": [
+        {
+          "kind": "doctest",
+          "name": "doctest",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_1",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_2",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_3",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_4",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_5",
+          "status": "pass",
+          "detail": ""
+        }
+      ],
+      "coverage": {
+        "pct": 80,
+        "total": 40,
+        "covered": 32,
+        "missed": []
+      }
+    },
+    {
+      "student": "冯三",
+      "score": 94,
+      "issues": [
+        {
+          "rule": "unused-import",
+          "title": "未使用的 import",
+          "severity": "low",
+          "line": 32,
+          "message": "导入了但没用，增加阅读负担。",
+          "hint": ""
+        },
+        {
+          "rule": "range-len",
+          "title": "range(len(...)) 反模式",
+          "severity": "low",
+          "line": 37,
+          "message": "用 enumerate 更清晰。",
+          "hint": ""
+        }
+      ],
+      "tests": [
+        {
+          "kind": "doctest",
+          "name": "doctest",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_1",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_2",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_3",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_4",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_5",
+          "status": "pass",
+          "detail": ""
+        }
+      ],
+      "coverage": {
+        "pct": 84,
+        "total": 40,
+        "covered": 34,
+        "missed": []
+      }
+    },
+    {
+      "student": "陈四",
+      "score": 100,
+      "issues": [],
+      "tests": [
+        {
+          "kind": "doctest",
+          "name": "doctest",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_1",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_2",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_3",
+          "status": "skip",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_4",
+          "status": "pass",
+          "detail": ""
+        },
+        {
+          "kind": "smoke",
+          "name": "case_5",
+          "status": "pass",
+          "detail": ""
+        }
+      ],
+      "coverage": {
+        "pct": 92,
+        "total": 40,
+        "covered": 37,
+        "missed": []
+      }
+    }
+  ]
+}

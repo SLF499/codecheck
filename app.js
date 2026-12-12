@@ -27,6 +27,7 @@
   };
 
   var cm = null;
+  var missMarks = [];
   var reportBody = $('#reportBody');
   var engineState = $('#engineState');
   var engineText = $('#engineText');
@@ -161,6 +162,24 @@
     setTimeout(function () { cm.removeLineClass(l, 'background', 'line-hit'); }, 1600);
   }
 
+  function clearMissMarks() {
+    if (!cm) return;
+    missMarks.forEach(function (l) { cm.removeLineClass(l, 'background', 'line-miss'); });
+    missMarks = [];
+  }
+
+  function markMissed() {
+    var cov = state.result && state.result.coverage;
+    if (!cov || !cov.missed || !cov.missed.length) { toast('没有未覆盖的行'); return; }
+    clearMissMarks();
+    missMarks = cov.missed.map(function (n) { return n - 1; }).filter(function (l) {
+      return l >= 0 && l < cm.lineCount();
+    });
+    missMarks.forEach(function (l) { cm.addLineClass(l, 'background', 'line-miss'); });
+    if (missMarks.length) cm.scrollIntoView({ line: missMarks[0], ch: 0 }, 80);
+    toast('已标出 ' + missMarks.length + ' 行未覆盖代码');
+  }
+
   /* ------------------------------------------------------------------ 跑分析 */
   function analyze(source) {
     state.py.globals.set('SRC_CODE', source);
@@ -186,6 +205,7 @@
     btnRun.querySelector('span').textContent = '体检中…';
     state.tab = 'issues';
     state.fix = null;
+    clearMissMarks();
     state.prevScore = opts.fromFix ? state.prevScore : null;
 
     renderLoading();
@@ -364,6 +384,7 @@
     meta = meta || {};
     var issues = res.issues || [];
     var tests = res.tests || [];
+    var cov = res.coverage || { pct: 0, total: 0, covered: 0, missed: [] };
     var fixable = issues.filter(function (i) { return i.fixable; }).length;
     var high = issues.filter(function (i) { return i.severity === 'high'; }).length;
     var failed = tests.filter(function (t) { return t.status === 'fail' || t.status === 'error'; }).length;
@@ -373,6 +394,7 @@
       '<span class="trace-step done"><span class="tick">✓</span> AST 解析</span>' +
       '<span class="trace-step done"><span class="tick">✓</span> ' + issues.length + ' 个问题</span>' +
       '<span class="trace-step done"><span class="tick">✓</span> ' + tests.length + ' 项测试</span>' +
+      '<span class="trace-step done"><span class="tick">✓</span> 覆盖率 ' + cov.pct + '%</span>' +
       '<span class="trace-step done"><span class="tick">✓</span> ' + (meta.ms || 0) + ' ms</span>' +
     '</div>';
 
@@ -389,7 +411,7 @@
             (high ? '（<b>' + high + '</b> 个高优先级）' : '') +
             ' · <b>' + tests.length + '</b> 项测试' +
             (failed ? '（<b style="color:var(--red)">' + failed + '</b> 个失败）' : '') +
-            '<br>' + res.metrics.loc + ' 行代码 · ' + res.metrics.functions + ' 个函数</div>' +
+            '<br>' + res.metrics.loc + ' 行代码 · ' + res.metrics.functions + ' 个函数 · 覆盖率 <b>' + cov.pct + '%</b></div>' +
         '</div>' +
       '</div>' +
       trace +
@@ -397,6 +419,7 @@
         (fixable && state.tab !== 'fix' ? '<button class="btn-fix" type="button" data-act="fix">一键修复 ' + fixable + ' 处</button>' : '') +
         '<button class="btn-ghost" type="button" data-act="ai">AI 点评</button>' +
         '<button class="btn-ghost" type="button" data-act="share">分享卡</button>' +
+        '<button class="btn-ghost" type="button" data-act="teacher">交给老师</button>' +
         '<button class="btn-ghost" type="button" data-act="copy">复制报告</button>' +
         '<button class="btn-ghost" type="button" data-act="download">下载报告</button>' +
       '</div>' +
@@ -411,6 +434,14 @@
           : '<div class="empty-state"><b>没有发现明显问题。</b><br>继续保持：类型注解、清晰命名、给关键函数写 doctest。</div>') +
       '</div>' +
       '<div class="tab-panel" data-panel="tests"' + (state.tab === 'tests' ? '' : ' hidden') + '>' +
+        (cov.total ?
+          '<div class="coverage">' +
+            '<div class="cov-head"><span>测试覆盖率</span><b class="cov-' + (cov.pct >= 80 ? 'high' : cov.pct >= 50 ? 'mid' : 'low') + '">' + cov.pct + '%</b></div>' +
+            '<div class="cov-track"><i class="cov-' + (cov.pct >= 80 ? 'high' : cov.pct >= 50 ? 'mid' : 'low') + '" style="width:' + cov.pct + '%"></i></div>' +
+            '<p>执行了 ' + cov.covered + ' / ' + cov.total + ' 行。' +
+              (cov.missed.length ? ' <button class="link-btn" type="button" data-act="markmiss">在编辑器里标出未覆盖行</button>' : ' 全部覆盖。') +
+            '</p>' +
+          '</div>' : '') +
         (tests.length
           ? '<div class="test-list">' + tests.map(testHtml).join('') + '</div>' + (res.stdout ? '<div class="stdout">' + esc(res.stdout) + '</div>' : '')
           : '<div class="empty-state">没有可运行的测试。给函数加上类型注解或 doctest，体检就能自动构造用例。</div>') +
@@ -474,7 +505,7 @@
     lines.push('代码体检报告');
     lines.push('时间：' + new Date().toLocaleString('zh-CN'));
     lines.push('得分：' + r.score + ' / 100（' + gradeLetter(r.score, r.syntax) + '）');
-    lines.push('问题：' + r.issues.length + ' 个，测试：' + r.tests.length + ' 项');
+    lines.push('问题：' + r.issues.length + ' 个，测试：' + r.tests.length + ' 项，覆盖率：' + ((r.coverage && r.coverage.pct) || 0) + '%');
     lines.push('');
     r.issues.forEach(function (i, idx) {
       lines.push((idx + 1) + '. [L' + i.line + '] ' + i.title + '——' + i.message);
@@ -656,7 +687,53 @@
     );
   }
 
-  function downloadReport() {    var r = state.result;
+  function downloadFile(name, content, mime) {
+    var blob = new Blob([content], { type: mime || 'application/octet-stream' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+  }
+
+  function exportTeacherReport() {
+    if (!state.result) { toast('先体检一次'); return; }
+    openModal(
+      '<div class="modal-bg" data-close></div>' +
+      '<div class="modal-panel">' +
+        '<div class="modal-head"><h2>导出给老师</h2><button class="modal-close" type="button" data-close>✕</button></div>' +
+        '<p class="desc">老师端会把这些 JSON 汇总成班级薄弱点地图。名字只写在这份文件里。</p>' +
+        '<div class="field"><label for="studentName">你的名字 / 学号</label><input id="studentName" type="text" maxlength="20" placeholder="例如 张三 2026001"></div>' +
+        '<div class="modal-actions"><button class="btn-fix" type="button" id="doExport">导出 JSON</button><button class="btn-ghost" type="button" data-close>取消</button></div>' +
+      '</div>'
+    );
+    $('#doExport').addEventListener('click', function () {
+      var name = ($('#studentName').value || '').trim() || '匿名';
+      var r = state.result;
+      var data = {
+        app: '代码体检',
+        version: 1,
+        student: name,
+        score: r.score,
+        grade: gradeLetter(r.score, r.syntax),
+        issues: r.issues,
+        tests: r.tests,
+        coverage: r.coverage,
+        metrics: r.metrics,
+        createdAt: new Date().toISOString()
+      };
+      downloadFile('体检报告-' + name.replace(/[\\/:*?"<>|]/g, '_') + '-' + new Date().toISOString().slice(0, 10) + '.json',
+        JSON.stringify(data, null, 2), 'application/json');
+      closeModal();
+      toast('报告已导出，发给老师即可');
+    });
+  }
+
+  function downloadReport() {
+    var r = state.result;
     if (!r) return;
     var rows = r.issues.map(function (i) {
       return '<li><b>L' + i.line + ' · ' + esc(i.title) + '</b><br>' + esc(i.message) + '<br><i>' + esc(i.hint) + '</i></li>';
@@ -695,6 +772,7 @@
         state.result = null;
         state.fix = null;
         state.tab = 'issues';
+        clearMissMarks();
         renderIntro();
         if (autoRun) setTimeout(function () { runAnalysis(); }, 120);
       })
@@ -826,6 +904,7 @@
       cm.setValue('');
       state.result = null;
       state.fix = null;
+      clearMissMarks();
       renderIntro();
       cm.focus();
     });
@@ -840,6 +919,8 @@
       if (act === 'apply') { applyFix(); return; }
       if (act === 'copy') { copyReport(); return; }
       if (act === 'share') { showShareCard(); return; }
+      if (act === 'markmiss') { markMissed(); return; }
+      if (act === 'teacher') { exportTeacherReport(); return; }
       if (act === 'download') { downloadReport(); return; }
       if (act === 'ai') { openAIModal(); return; }
       if (act === 'tab') {
