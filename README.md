@@ -5,6 +5,8 @@
 
 **在线地址：<https://slf499.github.io/codecheck/>** · 源码：<https://github.com/SLF499/codecheck>
 
+<img src="screenshots/qr.png" width="170" alt="扫码打开代码体检">
+
 | 首页 | 体检报告 |
 |---|---|
 | ![首页](screenshots/intro.png) | ![体检报告](screenshots/report.png) |
