@@ -48,6 +48,17 @@
   }
 
   /* ------------------------------------------------------------------ 引擎 */
+  var loadTimer = 0;
+  function startLoadTimer() {
+    var t0 = Date.now();
+    clearInterval(loadTimer);
+    loadTimer = setInterval(function () {
+      var el = document.getElementById('loadSec');
+      if (el) el.textContent = Math.round((Date.now() - t0) / 1000);
+    }, 1000);
+  }
+  function stopLoadTimer() { clearInterval(loadTimer); }
+
   function setEngine(kind, text) {
     engineState.classList.remove('ready', 'error');
     if (kind === 'ready') engineState.classList.add('ready');
@@ -56,37 +67,44 @@
   }
 
   async function initEngine() {
-    var py = null;
-    try {
-      if (typeof loadPyodide !== 'function') throw new Error('CDN loader missing');
-      py = await loadPyodide({ indexURL: 'https://unpkg.com/pyodide@0.28.0/' });
-    } catch (cdnErr) {
-      console.warn('CDN Pyodide failed, falling back to local copy', cdnErr);
-      setEngine('', '切换备用引擎…');
+    var sources = [
+      'https://cdn.npmmirror.com/packages/pyodide/0.28.0/files/',
+      'https://unpkg.com/pyodide@0.28.0/',
+      './pyodide/'
+    ];
+    var py = null, lastErr = null;
+    for (var i = 0; i < sources.length; i++) {
       try {
         if (typeof loadPyodide !== 'function') {
           await new Promise(function (resolve, reject) {
             var s = document.createElement('script');
             s.src = './pyodide/pyodide.js';
             s.onload = resolve;
-            s.onerror = function () { reject(new Error('本地 Pyodide 加载失败')); };
+            s.onerror = function () { reject(new Error('Pyodide loader 加载失败')); };
             document.head.appendChild(s);
           });
         }
-        py = await loadPyodide({ indexURL: './pyodide/' });
-      } catch (localErr) {
-        console.error(localErr);
-        setEngine('error', 'Python 引擎加载失败');
-        btnRun.querySelector('span').textContent = '引擎未就绪';
-        renderEngineError(localErr);
-        return;
+        py = await loadPyodide({ indexURL: sources[i] });
+        break;
+      } catch (err) {
+        lastErr = err;
+        console.warn('Pyodide source failed:', sources[i], err);
+        if (i < sources.length - 1) setEngine('', '切换备用线路…');
       }
+    }
+    if (!py) {
+      stopLoadTimer();
+      setEngine('error', 'Python 引擎加载失败');
+      btnRun.querySelector('span').textContent = '引擎未就绪';
+      renderEngineError(lastErr);
+      return;
     }
     try {
       var analyzer = await (await fetch('analyzer.py', { cache: 'no-cache' })).text();
       py.runPython(analyzer);
       state.py = py;
       state.ready = true;
+      stopLoadTimer();
       setEngine('ready', 'Python 引擎就绪');
       btnRun.disabled = false;
       if (btnRun.querySelector('span').textContent === '引擎加载中…') {
@@ -95,6 +113,7 @@
       if (!state.result) renderIntro();
     } catch (err) {
       console.error(err);
+      stopLoadTimer();
       setEngine('error', 'Python 引擎加载失败');
       btnRun.querySelector('span').textContent = '引擎未就绪';
       renderEngineError(err);
@@ -230,8 +249,12 @@
           '<li>一键修复：3 类安全问题直接改，改完自动复检、对比分数</li>' +
         '</ul>' +
         '<p class="intro-score"><b>评分</b> 100 起步 · 高危 −12 · 中等 −7 · 轻微 −3 · 每个失败测试 −8</p>' +
-        '<p class="intro-note">代码不会离开浏览器；Python 引擎首次加载约 12MB，之后会缓存。' +
-        (state.ready ? '' : ' 正在加载中…') + '</p>' +
+        (state.ready ? '' :
+          '<div class="engine-loading"><span class="spinner"></span>' +
+            '<div><b>Python 引擎加载中… 已等待 <span id="loadSec">0</span>s</b><br>' +
+            '<span>首次约 12MB，通常 5–15 秒；加载完成后会缓存。</span></div>' +
+          '</div>') +
+        '<p class="intro-note">代码不会离开浏览器；所有检查都在本机完成。</p>' +
       '</div>';
   }
 
@@ -675,6 +698,7 @@
       loadSample('buggy', false);
     }
     renderIntro();
+    startLoadTimer();
     initEngine();
 
     if ('serviceWorker' in navigator &&
