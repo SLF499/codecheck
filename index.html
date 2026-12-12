@@ -13,6 +13,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="代码体检">
+<link rel="preconnect" href="https://cdn.npmmirror.com" crossorigin>
+<link rel="preload" href="https://cdn.npmmirror.com/packages/pyodide/0.28.0/files/pyodide.asm.wasm" as="fetch" crossorigin>
+<link rel="preload" href="https://cdn.npmmirror.com/packages/pyodide/0.28.0/files/python_stdlib.zip" as="fetch" crossorigin>
 <link rel="stylesheet" href="vendor/codemirror/lib/codemirror.css">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -76,7 +79,7 @@
 <script src="vendor/codemirror/addon/edit/closebrackets.js"></script>
 <script src="vendor/codemirror/addon/edit/matchbrackets.js"></script>
 <script src="vendor/codemirror/addon/selection/active-line.js"></script>
-<script src="https://unpkg.com/pyodide@0.28.0/pyodide.js"></script>
+<script src="./pyodide/pyodide.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
