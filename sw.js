@@ -5,7 +5,7 @@
  */
 'use strict';
 
-const CACHE = 'codecheck-v1';
+const CACHE = 'codecheck-v2';
 const SHELL = [
   './',
   './index.html',
@@ -67,7 +67,7 @@ self.addEventListener('fetch', (event) => {
     caches.match(req, { ignoreSearch: true }).then((hit) => {
       if (hit) return hit;
       return fetch(req).then((res) => {
-        if (res && res.ok && (url.pathname.endsWith('.pyodide') || /\/pyodide\//.test(url.pathname) || /\.(js|css|py|png|webmanifest|wasm|zip|json)$/.test(url.pathname))) {
+        if (res && res.ok && /\.(js|css|py|png|webmanifest|wasm|zip|json)$/.test(url.pathname)) {
           const copy = res.clone();
           caches.open(CACHE).then((cache) => cache.put(req, copy));
         }
