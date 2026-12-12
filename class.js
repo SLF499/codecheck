@@ -29,7 +29,7 @@
     'compare-bool': '和 True/False 比较'
   };
 
-  var state = { students: [], className: '我的班级' };
+  var state = { students: [], className: '我的班级', focusRule: null };
 
   function toast(msg) {
     var el = $('#toast');
@@ -133,6 +133,22 @@
     return score >= 75 ? 'high' : score >= 60 ? 'mid' : 'low';
   }
 
+  function applyFocus() {
+    var rule = state.focusRule;
+    $$('.rule-row').forEach(function (r) { r.classList.toggle('focus', !!rule && r.dataset.rule === rule); });
+    $$('.st-row').forEach(function (r) {
+      if (r.classList.contains('head')) return;
+      var has = !!rule && (',' + (r.dataset.rules || '') + ',').indexOf(',' + rule + ',') !== -1;
+      r.classList.toggle('dim', !!rule && !has);
+      r.classList.toggle('hl', !!rule && has);
+    });
+    $$('.heat-cell').forEach(function (c) {
+      var has = !!rule && c.dataset.rule === rule;
+      c.classList.toggle('dim', !!rule && !has);
+      c.classList.toggle('hl', !!has);
+    });
+  }
+
   function render() {
     var students = state.students.slice().sort(function (a, b) { return b.score - a.score; });
     $('#emptyView').hidden = true;
@@ -167,13 +183,12 @@
       return students.filter(function (s) { return s.score >= b.min && s.score <= b.max; }).length;
     }).concat([1]));
     $('#distSub').textContent = '及格 ' + pass + ' / ' + students.length;
-    $('#scoreDist').innerHTML = buckets.map(function (b) {
+    $('#scoreDist').innerHTML = '<div class="dist-grid">' + buckets.map(function (b) {
       var n = students.filter(function (s) { return s.score >= b.min && s.score <= b.max; }).length;
-      return '<div class="dist-row ' + b.cls + '">' +
-        '<span>' + b.label + '</span>' +
-        '<div class="dist-track"><i style="width:' + (n / maxCount * 100) + '%"></i></div>' +
-        '<b>' + n + '</b></div>';
-    }).join('');
+      return '<div class="dist-tile ' + b.cls + '">' +
+        '<span>' + b.label + '</span><b>' + n + '</b>' +
+        '<i style="width:' + (n / maxCount * 100) + '%"></i></div>';
+    }).join('') + '</div>';
 
     // 高频问题
     var rules = {};
@@ -190,10 +205,21 @@
       .sort(function (a, b) { return b.people - a.people || b.count - a.count; });
     var maxRule = Math.max.apply(null, ruleList.map(function (r) { return r.people; }).concat([1]));
     $('#topRules').innerHTML = ruleList.slice(0, 7).map(function (r) {
-      return '<div class="rule-row">' +
+      return '<div class="rule-row" data-rule="' + esc(r.rule) + '" title="点击高亮相关学生">' +
         '<div class="rule-line"><span>' + esc(r.title) + '</span><b>' + r.people + ' 人 · ' + r.count + ' 次</b></div>' +
         '<div class="rule-bar"><i style="width:' + (r.people / maxRule * 100) + '%"></i></div></div>';
     }).join('') || '<p class="empty-state">还没有问题数据。</p>';
+
+    var lowest = students[students.length - 1];
+    var lowCov = students.slice().sort(function (a, b) { return a.coverage.pct - b.coverage.pct; })[0];
+    var top = ruleList[0];
+    $('#classInsight').innerHTML = top
+      ? '<span class="insight-tag">班级诊断</span>' +
+        '<p>最薄弱的是 <b>' + esc(top.title) + '</b>：' + top.people + '/' + students.length +
+        ' 人中招，共 ' + top.count + ' 次。建议下次课用 10 分钟讲这个点，并让相关同学重跑一遍体检。</p>' +
+        '<p>最低分：<b>' + esc(lowest.student) + '（' + lowest.score + '）</b>；覆盖率最低：<b>' +
+        esc(lowCov.student) + '（' + lowCov.coverage.pct + '%）</b>。点规则行或热力图格子可以继续下钻。</p>'
+      : '<span class="insight-tag">班级诊断</span><p>还没有问题数据。</p>';
 
     // 热力图（前 8 类问题 × 学生）
     var heatRules = ruleList.slice(0, 8);
@@ -205,7 +231,7 @@
       students.forEach(function (s) {
         var n = s.issues.filter(function (it) { return it.rule === r.rule; }).length;
         var lvl = n >= 3 ? 'l3' : n === 2 ? 'l2' : n === 1 ? 'l1' : '';
-        html += '<div class="heat-cell ' + lvl + '" title="' + esc(s.student + ' · ' + r.title + ' ×' + n) + '">' + (n || '') + '</div>';
+        html += '<div class="heat-cell ' + lvl + '" data-rule="' + esc(r.rule) + '" data-index="' + students.indexOf(s) + '" title="' + esc(s.student + ' · ' + r.title + ' ×' + n) + '">' + (n || '') + '</div>';
       });
     });
     var heat = $('#heatmap');
@@ -217,7 +243,7 @@
     $('#studentTable').innerHTML = head + students.map(function (s, i) {
       var fails = s.tests.filter(function (t) { return t.status === 'fail' || t.status === 'error'; }).length;
       var main = s.issues.length ? s.issues[0].title : '—';
-      return '<button class="st-row" type="button" data-index="' + i + '">' +
+      return '<button class="st-row" type="button" data-index="' + i + '" data-rules="' + esc(s.issues.map(function (x) { return x.rule; }).join(',')) + '">' +
         '<span class="st-name">' + esc(s.student) + '</span>' +
         '<span class="st-score ' + scoreClass(s.score) + '">' + s.score + '</span>' +
         '<span class="st-dim">' + s.issues.length + '</span>' +
@@ -226,6 +252,7 @@
         '<span class="st-issue">' + esc(main) + '</span>' +
         '</button>';
     }).join('');
+    applyFocus();
   }
 
   function openDetail(index) {
@@ -317,6 +344,18 @@
     $('#studentTable').addEventListener('click', function (e) {
       var row = e.target.closest('[data-index]');
       if (row) openDetail(Number(row.dataset.index));
+    });
+    $('#topRules').addEventListener('click', function (e) {
+      var row = e.target.closest('[data-rule]');
+      if (!row) return;
+      var rule = row.dataset.rule;
+      state.focusRule = state.focusRule === rule ? null : rule;
+      applyFocus();
+      toast(state.focusRule ? '已高亮「' + row.textContent.trim().split(' ')[0] + '」相关学生' : '已取消高亮');
+    });
+    $('#heatmap').addEventListener('click', function (e) {
+      var cell = e.target.closest('[data-index]');
+      if (cell && cell.dataset.index !== undefined) openDetail(Number(cell.dataset.index));
     });
     $('#modal').addEventListener('click', function (e) {
       if (e.target.closest('[data-close]')) closeModal();

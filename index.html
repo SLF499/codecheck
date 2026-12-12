@@ -55,6 +55,7 @@
           <option value="clean">规范示例（满分）</option>
           <option value="crash">运行时崩溃（测试失败）</option>
         </select>
+        <button class="mini-btn" id="btnUpload" type="button" title="导入本地 .py 文件">导入 .py</button>
         <button class="mini-btn" id="btnClear" type="button" title="清空编辑器">清空</button>
       </div>
     </div>
@@ -74,6 +75,8 @@
 
 <div class="toast" id="toast" role="status"></div>
 <div class="modal" id="modal" aria-hidden="true"></div>
+
+<input type="file" id="fileUpload" accept=".py,text/x-python" hidden>
 
 <script src="vendor/codemirror/lib/codemirror.js"></script>
 <script src="vendor/codemirror/mode/python/python.js"></script>

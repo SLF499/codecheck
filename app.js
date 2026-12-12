@@ -900,6 +900,24 @@
       var v = e.target.value;
       if (v) { loadSample(v, true); e.target.value = ''; }
     });
+    $('#btnUpload').addEventListener('click', function () { $('#fileUpload').click(); });
+    $('#fileUpload').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        cm.setValue(String(reader.result || ''));
+        state.result = null;
+        state.fix = null;
+        state.tab = 'issues';
+        clearMissMarks();
+        renderIntro();
+        toast('已导入「' + f.name + '」，点开始体检');
+        cm.focus();
+      };
+      reader.readAsText(f, 'utf-8');
+      e.target.value = '';
+    });
     $('#btnClear').addEventListener('click', function () {
       cm.setValue('');
       state.result = null;

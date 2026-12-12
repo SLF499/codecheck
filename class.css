@@ -111,27 +111,70 @@ a.btn-ghost { text-decoration: none; }
 .kpi i { font-style: normal; font-size: 10.5px; color: var(--faint); margin-left: 4px; }
 
 /* 两列 */
-.class-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.class-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; align-items: start; }
 .class-main .card { margin-top: 0; }
 .heat-card { margin-bottom: 12px; }
 
-/* 分数分布 */
-.dist-row {
-  display: grid;
-  grid-template-columns: 62px 1fr 30px;
-  gap: 10px;
-  align-items: center;
-  margin: 11px 0;
-  font-size: 11px;
+/* 班级诊断 */
+.insight-card {
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(200, 247, 81, 0.18);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(200, 247, 81, 0.07), rgba(94, 234, 212, 0.03));
+  font-size: 12px;
+  line-height: 1.85;
   color: var(--muted);
 }
-.dist-track { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
-.dist-track i { display: block; height: 100%; border-radius: 999px; transition: width 0.6s ease; }
-.dist-row.b1 .dist-track i { background: linear-gradient(90deg, #ff6b6b, #fb923c); }
-.dist-row.b2 .dist-track i { background: linear-gradient(90deg, #fbbf24, #fcd34d); }
-.dist-row.b3 .dist-track i { background: linear-gradient(90deg, #a3e635, #c8f751); }
-.dist-row.b4 .dist-track i { background: linear-gradient(90deg, #4ade80, #5eead4); }
-.dist-row b { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.insight-tag {
+  display: inline-block;
+  font-size: 10px;
+  color: var(--lime);
+  border: 1px solid rgba(200, 247, 81, 0.3);
+  border-radius: 999px;
+  padding: 2px 8px;
+  margin-bottom: 4px;
+}
+.insight-card p { margin: 3px 0 0; }
+.insight-card b { color: var(--ink-2); font-weight: 600; }
+
+/* 规则高亮联动 */
+.rule-row {
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 4px 6px;
+  margin: 6px -6px;
+  transition: background 0.15s;
+}
+.rule-row:hover { background: rgba(255, 255, 255, 0.03); }
+.rule-row.focus { background: rgba(200, 247, 81, 0.07); }
+.st-row.dim { opacity: 0.22; }
+.st-row.hl { background: rgba(200, 247, 81, 0.06); }
+.heat-cell { cursor: pointer; transition: opacity 0.15s; }
+.heat-cell.dim { opacity: 0.18; }
+.heat-cell.hl { outline: 1px solid rgba(200, 247, 81, 0.55); outline-offset: -1px; }
+
+/* 分数分布 */
+.dist-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
+.dist-tile {
+  position: relative;
+  overflow: hidden;
+  padding: 10px 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+}
+.dist-tile span { font-size: 10px; color: var(--muted); white-space: nowrap; }
+.dist-tile b { display: block; margin-top: 4px; font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.dist-tile i { position: absolute; left: 0; bottom: 0; display: block; height: 3px; border-radius: 0 3px 3px 0; }
+.dist-tile.b1 b { color: var(--red); }
+.dist-tile.b2 b { color: var(--amber); }
+.dist-tile.b3 b { color: var(--lime); }
+.dist-tile.b4 b { color: var(--green); }
+.dist-tile.b1 i { background: linear-gradient(90deg, #ff6b6b, #fb923c); }
+.dist-tile.b2 i { background: linear-gradient(90deg, #fbbf24, #fcd34d); }
+.dist-tile.b3 i { background: linear-gradient(90deg, #a3e635, #c8f751); }
+.dist-tile.b4 i { background: linear-gradient(90deg, #4ade80, #5eead4); }
 
 /* 高频问题 */
 .rule-row { margin: 10px 0; }
