@@ -76,6 +76,10 @@
 |---|---|
 | ![覆盖率](screenshots/coverage-marks.png) | ![分享卡](screenshots/share.png) |
 
+真实模型点评（DeepSeek V4 Flash，关闭思考）：
+
+![AI 实测](screenshots/ai-real.png)
+
 ## 5. 技术含量在哪
 
 | 模块 | 做法 | 难点 |
