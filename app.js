@@ -789,8 +789,9 @@
         '<div class="modal-head"><h2>AI 点评</h2><button class="modal-close" type="button" data-close>✕</button></div>' +
         '<p class="desc">用自己的 OpenAI 兼容接口（DeepSeek / 方舟等），让模型补充「最可能错在哪 + 建议补的 3 个测试」。Key 只保存在本机浏览器。</p>' +
         '<div class="field"><label for="aiBase">Base URL</label><input id="aiBase" value="' + esc(defaultBase) + '"></div>' +
-        '<div class="field"><label for="aiModel">模型 / Endpoint ID</label><input id="aiModel" value="' + esc(cfg.model || '') + '" placeholder="deepseek-chat / doubao-..."></div>' +
+        '<div class="field"><label for="aiModel">模型 / Endpoint ID</label><input id="aiModel" value="' + esc(cfg.model || 'deepseek-v4-flash') + '" placeholder="deepseek-v4-flash / deepseek-chat / doubao-..."></div>' +
         '<div class="field"><label for="aiKey">API Key</label><input id="aiKey" type="password" value="' + esc(cfg.key || '') + '" placeholder="sk-..."></div>' +
+        '<label class="check-row"><input type="checkbox" id="aiThinkOff"' + (cfg.thinkOff === false ? '' : ' checked') + '> 关闭思考（DeepSeek V4 更快出正文）</label>' +
         '<div class="modal-actions"><button class="btn-fix" type="button" id="aiGo">开始点评</button><button class="btn-ghost" type="button" data-close>取消</button></div>' +
         '<div class="ai-out" id="aiOut"></div>' +
         '<p class="ai-warn">提示：浏览器会直接请求模型接口。若公司/学校网络拦截，可先不用 AI 点评——规则和测试结果本身已经完整。</p>' +
@@ -824,9 +825,10 @@
     var base = $('#aiBase').value.trim().replace(/\/+$/, '');
     var model = $('#aiModel').value.trim();
     var key = $('#aiKey').value.trim();
+    var thinkOff = $('#aiThinkOff').checked;
     var out = $('#aiOut');
     if (!base || !model || !key) { toast('Base URL、模型、Key 都要填', 'error'); return; }
-    saveAI({ base: base, model: model, key: key });
+    saveAI({ base: base, model: model, key: key, thinkOff: thinkOff });
     var btn = $('#aiGo');
     btn.disabled = true;
     btn.textContent = '请求中…';
@@ -835,7 +837,7 @@
     var payload = {
       model: model,
       temperature: 0.3,
-      max_tokens: 900,
+      max_tokens: 1200,
       messages: [
         { role: 'system', content: '你是一名严格但友好的 Python 代码审查老师。只输出中文，简洁，不要空话。' },
         { role: 'user', content:
@@ -847,6 +849,7 @@
           '【已有问题】\n' + (r ? r.issues.map(function (i) { return 'L' + i.line + ' ' + i.title + '：' + i.message; }).join('\n') : '无') }
       ]
     };
+    if (thinkOff) payload.thinking = { type: 'disabled' };
     try {
       var resp = await fetch(base + '/chat/completions', {
         method: 'POST',
@@ -856,8 +859,14 @@
       var text = await resp.text();
       if (!resp.ok) throw new Error('HTTP ' + resp.status + '：' + text.slice(0, 220));
       var data = JSON.parse(text);
-      var content = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-      if (!content) throw new Error('模型没有返回内容');
+      var msg = data.choices && data.choices[0] && data.choices[0].message;
+      var content = msg && msg.content;
+      if (!content) {
+        if (msg && msg.reasoning_content) {
+          throw new Error('模型把 token 用在了思考上，没有输出正文。请勾选「关闭思考」，或换 deepseek-chat 再试。');
+        }
+        throw new Error('模型没有返回内容');
+      }
       out.textContent = content;
     } catch (err) {
       out.textContent = '调用失败：' + (err.message || err) + '\n\n' + localReview();
