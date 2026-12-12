@@ -761,6 +761,16 @@ kbd {
 }
 .ai-out:empty { display: none; }
 .ai-warn { margin-top: 10px; font-size: 10.5px; color: var(--faint); line-height: 1.6; }
+.share-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 50vh;
+  margin: 12px auto 0;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #0a0e14;
+}
 
 /* ------------------------------------------------------------------ Toast */
 .toast {
