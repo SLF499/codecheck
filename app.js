@@ -719,6 +719,27 @@
       '</div>';
     openModal(html);
     $('#aiGo').addEventListener('click', requestAI);
+    if (!cfg.key) $('#aiOut').textContent = localReview();
+  }
+
+  function localReview() {
+    var r = state.result;
+    if (!r) return '先体检一次，再来看点评。';
+    var high = r.issues.filter(function (i) { return i.severity === 'high'; }).slice(0, 2);
+    var failed = r.tests.filter(function (t) { return t.status === 'fail' || t.status === 'error'; });
+    var lines = ['本地快评（不需要 Key）', ''];
+    if (high.length) {
+      lines.push('最可能出错的地方：');
+      high.forEach(function (i) { lines.push('· L' + i.line + ' ' + i.title + '：' + i.message); });
+    } else {
+      lines.push('没有高危问题；建议给关键函数补 doctest，把输入输出钉死。');
+    }
+    if (failed.length) {
+      lines.push('', '现在就有测试失败：' + failed.map(function (t) { return t.name; }).join('、') + '。');
+    }
+    lines.push('', '建议补 3 个测试：空输入、边界值、异常输入。');
+    lines.push('', '想更具体，填下面的 Key 让模型补充。');
+    return lines.join('\n');
   }
 
   async function requestAI() {
@@ -761,7 +782,7 @@
       if (!content) throw new Error('模型没有返回内容');
       out.textContent = content;
     } catch (err) {
-      out.textContent = '调用失败：' + (err.message || err) + '\n\n可以检查：Key 是否有权限、模型 ID 是否正确、网络是否能访问 Ark。';
+      out.textContent = '调用失败：' + (err.message || err) + '\n\n' + localReview();
     } finally {
       btn.disabled = false;
       btn.textContent = '再试一次';
