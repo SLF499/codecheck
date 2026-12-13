@@ -1,83 +1,181 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#080a0e">
-<title>代码体检 · CodeCheck</title>
-<meta name="description" content="交作业前先做一次代码体检：AST 规则、doctest、冒烟测试、一键修复，全部在浏览器本地运行。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1016'/%3E%3Cpath d='M22 22 12 32l10 10M42 22l10 10-10 10' stroke='%23c8f751' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M36 16 28 48' stroke='%235eead4' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f4f1e8">
+<title>StudyDesk · 个人 AI 学习工作台</title>
+<meta name="description" content="一个会把事做完的学习工作台：查资料、排计划、跑代码体检、设提醒，结果留在右侧工作区。">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="代码体检">
-<link rel="preconnect" href="https://cdn.npmmirror.com" crossorigin>
-<link rel="preload" href="https://cdn.npmmirror.com/packages/pyodide/0.28.0/files/pyodide.asm.wasm" as="fetch" crossorigin>
-<link rel="preload" href="https://cdn.npmmirror.com/packages/pyodide/0.28.0/files/python_stdlib.zip" as="fetch" crossorigin>
+<link rel="apple-touch-icon" href="icons/studydesk-180.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235b5bd6'/%3E%3Cpath d='M16 44h32M20 44V26l12-8 12 8v18' stroke='%23fff' stroke-width='4.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23f4d58d'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/codemirror/lib/codemirror.css">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="desk.css">
 </head>
 <body>
 
 <header class="topbar">
-  <div class="brand">
-    <span class="brand-logo" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7 3 12l5 5M16 7l5 5-5 5"/><path d="M13.5 5 10.5 19"/></svg>
+  <a class="brand" href="./index.html" aria-label="StudyDesk 首页">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 19h18"/><path d="M6 19V10l6-4 6 4v9"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>
+      </svg>
     </span>
-    <div class="brand-text">
-      <strong>代码体检</strong>
-      <span>交作业前，先跑一遍</span>
-    </div>
-  </div>
-  <div class="topbar-right">
-    <a class="top-link" href="workbench.html">学习工作台 →</a>
-    <a class="top-link" href="class.html">班级视图 →</a>
-    <span class="engine" id="engineState">
-      <i class="engine-dot"></i><span id="engineText">Python 引擎加载中…</span>
-    </span>
-    <button class="btn-run" id="btnRun" type="button" disabled>
-      <span>开始体检</span>
-      <kbd>Ctrl ↵</kbd>
+    <span class="brand-name">StudyDesk</span>
+    <span class="brand-sub">个人 AI 学习工作台</span>
+  </a>
+  <div class="top-date" id="todayLabel"></div>
+  <div class="top-actions">
+    <button class="btn-ghost mobile-only" id="btnSpace" type="button">工作区</button>
+    <button class="btn-ghost" id="btnNewTask" type="button">新任务</button>
+    <button class="icon-btn" id="btnTheme" type="button" title="切换深浅色" aria-label="切换深浅色">☾</button>
+    <button class="icon-btn" id="btnSettings" type="button" title="设置" aria-label="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
   </div>
 </header>
 
-<main class="workspace">
-  <section class="pane pane-editor">
-    <div class="pane-head">
-      <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="file-name">main.py</span>
-      <div class="pane-tools">
-        <select id="sampleSelect" class="select-mini" aria-label="载入示例代码">
-          <option value="">载入示例…</option>
-          <option value="buggy">成绩管理（问题较多）</option>
-          <option value="clean">规范示例（满分）</option>
-          <option value="crash">运行时崩溃（测试失败）</option>
-        </select>
-        <button class="mini-btn" id="btnUpload" type="button" title="导入本地 .py 文件">导入 .py</button>
-        <button class="mini-btn" id="btnClear" type="button" title="清空编辑器">清空</button>
+<main class="desk" id="desk">
+  <!-- 左：对话 -->
+  <section class="chat-pane" aria-label="和 Agent 对话">
+    <div class="chat-scroll" id="chatScroll">
+      <div class="welcome" id="welcome">
+        <p class="eyebrow">STUDYDESK</p>
+        <h1 id="welcomeTitle">今天想完成什么？</h1>
+        <p class="welcome-sub">说一个目标。Agent 会查资料、排计划、跑代码体检、设提醒，结果留在右边工作区。</p>
+        <div class="suggestions">
+          <button class="suggest" type="button" data-suggest="exam">
+            <span class="suggest-ico">📚</span>
+            <b>明天考试</b>
+            <span>复习 + 计划 + 提醒</span>
+          </button>
+          <button class="suggest" type="button" data-suggest="code">
+            <span class="suggest-ico">🧪</span>
+            <b>检查作业</b>
+            <span>代码体检 + 修复建议</span>
+          </button>
+          <button class="suggest" type="button" data-suggest="broad">
+            <span class="suggest-ico">🧠</span>
+            <b>通识问答</b>
+            <span>不会的知识现场研究</span>
+          </button>
+        </div>
+        <div class="welcome-meta">
+          <span id="welcomeModel">未配置 Key</span>
+          <span>数据只在本机</span>
+          <span>代码体检在浏览器里跑</span>
+        </div>
+        <div class="recent" id="recent"></div>
       </div>
+      <div class="messages" id="messages"></div>
     </div>
-    <div class="editor-host">
-      <textarea id="code" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
-    </div>
-    <div class="pane-foot">
-      <span id="cursorInfo">行 1，列 1</span>
-      <span class="foot-hint"><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> 体检</span>
+
+    <div class="composer-wrap">
+      <div class="run-status" id="runStatus" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="runStatusText">Agent 正在执行…</span>
+        <button class="run-stop" id="btnStop" type="button">停止</button>
+      </div>
+      <form class="composer" id="composer">
+        <textarea id="goalInput" rows="1" placeholder="例如：明天下午考 Python，帮我复习可变默认参数和异常处理，并检查我写的作业。" spellcheck="false"></textarea>
+        <div class="composer-foot">
+          <span class="composer-hint">Enter 发送 · Shift + Enter 换行</span>
+          <button class="send-btn" id="btnSend" type="submit">发送</button>
+        </div>
+      </form>
     </div>
   </section>
 
-  <section class="pane pane-report" id="reportPane" aria-live="polite">
-    <div class="report-scroll" id="reportBody"></div>
+  <!-- 右：工作区 -->
+  <section class="space-pane" aria-label="工作区">
+    <div class="space-head">
+      <button class="icon-btn mobile-only" id="btnBackChat" type="button" title="返回对话">←</button>
+      <div class="space-tabs" role="tablist">
+        <button class="space-tab active" data-tab="plan" type="button">计划</button>
+        <button class="space-tab" data-tab="code" type="button">代码</button>
+        <button class="space-tab" data-tab="knowledge" type="button">知识</button>
+        <button class="space-tab" data-tab="reminders" type="button">提醒</button>
+      </div>
+      <span class="space-hint" id="spaceHint">Agent 的产物会出现在这里</span>
+    </div>
+
+    <div class="space-body">
+      <!-- 计划 -->
+      <section class="panel active" id="panel-plan">
+        <div class="panel-title">
+          <div><p class="eyebrow">PLAN</p><h2>今日计划</h2></div>
+          <span class="pill" id="planTotal">—</span>
+        </div>
+        <div class="empty-state" id="planEmpty">
+          <span class="empty-ico">🗂</span>
+          <p>还没有计划。</p>
+          <small>在左边说一个学习目标，Agent 会拆成可勾选的任务。</small>
+        </div>
+        <div id="planContent" hidden>
+          <div class="progress"><i id="planBar"></i></div>
+          <div class="plan-meta" id="planMeta"></div>
+          <div class="plan-tasks" id="planTasks"></div>
+        </div>
+      </section>
+
+      <!-- 代码 -->
+      <section class="panel" id="panel-code">
+        <div class="panel-title">
+          <div><p class="eyebrow">CODE</p><h2>代码体检</h2></div>
+          <span class="engine-pill" id="engineState">引擎加载中…</span>
+        </div>
+        <div class="code-toolbar">
+          <span class="file-name">main.py</span>
+          <div class="code-actions">
+            <button class="btn-ghost sm" id="btnLoadSample" type="button">载入示例</button>
+            <button class="btn-ghost sm" id="btnClearCode" type="button">清空</button>
+            <button class="btn-primary sm" id="btnRunReview" type="button">运行体检</button>
+          </div>
+        </div>
+        <div class="code-editor"><textarea id="codeArea" spellcheck="false"></textarea></div>
+        <div class="code-result" id="codeResult">
+          <div class="result-empty">点「运行体检」，或让 Agent 检查作业。</div>
+        </div>
+        <div class="issue-list" id="issueList"></div>
+      </section>
+
+      <!-- 知识 -->
+      <section class="panel" id="panel-knowledge">
+        <div class="panel-title">
+          <div><p class="eyebrow">MEMORY</p><h2>知识</h2></div>
+          <button class="link-btn" id="btnOpenKnowledge" type="button">全部 <span id="kTotal">61</span> 张 →</button>
+        </div>
+        <input class="search-input" id="knowledgeSearch" type="search" placeholder="搜索知识卡，例如：Transformer、二分、极限">
+        <div class="knowledge-list" id="knowledgeList"></div>
+      </section>
+
+      <!-- 提醒 -->
+      <section class="panel" id="panel-reminders">
+        <div class="panel-title">
+          <div><p class="eyebrow">REMIND</p><h2>提醒</h2></div>
+          <button class="link-btn" id="btnNotifyPerm" type="button">开启通知</button>
+        </div>
+        <form class="reminder-form" id="reminderForm">
+          <input id="remTopic" type="text" placeholder="提醒主题，例如：复习可变默认参数" required>
+          <input id="remWhen" type="datetime-local" required>
+          <button class="btn-primary sm" type="submit">添加</button>
+        </form>
+        <div class="reminder-list" id="reminderList"></div>
+        <p class="muted-note">浏览器开着时到点弹通知；关掉页面不会触发。</p>
+      </section>
+    </div>
   </section>
 </main>
 
-<div class="toast" id="toast" role="status"></div>
-<div class="modal" id="modal" aria-hidden="true"></div>
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
 
-<input type="file" id="fileUpload" accept=".py,text/x-python" hidden>
+<div class="toast" id="toast" role="status"></div>
+
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<input type="file" id="notesFile" accept=".md,.txt,.markdown,.json,text/plain,application/json" multiple hidden>
+<input type="file" id="codeFile" accept=".py,text/x-python" hidden>
 
 <script src="vendor/codemirror/lib/codemirror.js"></script>
 <script src="vendor/codemirror/mode/python/python.js"></script>
@@ -85,6 +183,10 @@
 <script src="vendor/codemirror/addon/edit/matchbrackets.js"></script>
 <script src="vendor/codemirror/addon/selection/active-line.js"></script>
 <script src="./pyodide/pyodide.js"></script>
-<script src="app.js"></script>
+<script src="wb/seed.js"></script>
+<script src="wb/store.js"></script>
+<script src="wb/tools.js"></script>
+<script src="wb/runtime.js"></script>
+<script src="desk.js"></script>
 </body>
 </html>

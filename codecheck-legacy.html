@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080a0e">
+<title>代码体检 · CodeCheck</title>
+<meta name="description" content="交作业前先做一次代码体检：AST 规则、doctest、冒烟测试、一键修复，全部在浏览器本地运行。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1016'/%3E%3Cpath d='M22 22 12 32l10 10M42 22l10 10-10 10' stroke='%23c8f751' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M36 16 28 48' stroke='%235eead4' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="代码体检">
+<link rel="preconnect" href="https://cdn.npmmirror.com" crossorigin>
+<link rel="preload" href="https://cdn.npmmirror.com/packages/pyodide/0.28.0/files/pyodide.asm.wasm" as="fetch" crossorigin>
+<link rel="preload" href="https://cdn.npmmirror.com/packages/pyodide/0.28.0/files/python_stdlib.zip" as="fetch" crossorigin>
+<link rel="stylesheet" href="vendor/codemirror/lib/codemirror.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7 3 12l5 5M16 7l5 5-5 5"/><path d="M13.5 5 10.5 19"/></svg>
+    </span>
+    <div class="brand-text">
+      <strong>代码体检</strong>
+      <span>交作业前，先跑一遍</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <a class="top-link" href="workbench.html">学习工作台 →</a>
+    <a class="top-link" href="class.html">班级视图 →</a>
+    <span class="engine" id="engineState">
+      <i class="engine-dot"></i><span id="engineText">Python 引擎加载中…</span>
+    </span>
+    <button class="btn-run" id="btnRun" type="button" disabled>
+      <span>开始体检</span>
+      <kbd>Ctrl ↵</kbd>
+    </button>
+  </div>
+</header>
+
+<main class="workspace">
+  <section class="pane pane-editor">
+    <div class="pane-head">
+      <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="file-name">main.py</span>
+      <div class="pane-tools">
+        <select id="sampleSelect" class="select-mini" aria-label="载入示例代码">
+          <option value="">载入示例…</option>
+          <option value="buggy">成绩管理（问题较多）</option>
+          <option value="clean">规范示例（满分）</option>
+          <option value="crash">运行时崩溃（测试失败）</option>
+        </select>
+        <button class="mini-btn" id="btnUpload" type="button" title="导入本地 .py 文件">导入 .py</button>
+        <button class="mini-btn" id="btnClear" type="button" title="清空编辑器">清空</button>
+      </div>
+    </div>
+    <div class="editor-host">
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+    </div>
+    <div class="pane-foot">
+      <span id="cursorInfo">行 1，列 1</span>
+      <span class="foot-hint"><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> 体检</span>
+    </div>
+  </section>
+
+  <section class="pane pane-report" id="reportPane" aria-live="polite">
+    <div class="report-scroll" id="reportBody"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="modal" id="modal" aria-hidden="true"></div>
+
+<input type="file" id="fileUpload" accept=".py,text/x-python" hidden>
+
+<script src="vendor/codemirror/lib/codemirror.js"></script>
+<script src="vendor/codemirror/mode/python/python.js"></script>
+<script src="vendor/codemirror/addon/edit/closebrackets.js"></script>
+<script src="vendor/codemirror/addon/edit/matchbrackets.js"></script>
+<script src="vendor/codemirror/addon/selection/active-line.js"></script>
+<script src="./pyodide/pyodide.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

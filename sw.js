@@ -5,7 +5,7 @@
  */
 'use strict';
 
-const CACHE = 'studydesk-v12';
+const CACHE = 'studydesk-v13';
 const SHELL = [
   './',
   './index.html',
@@ -18,6 +18,8 @@ const SHELL = [
   './class-demo.json',
   './manifest.webmanifest',
   './workbench.html',
+  './desk.css',
+  './desk.js',
   './workbench.css',
   './workbench.js',
   './workbench.webmanifest',
@@ -26,6 +28,10 @@ const SHELL = [
   './wb/tools.js',
   './wb/runtime.js',
   './icons/icon-192.png',
+  './icons/studydesk-192.png',
+  './icons/studydesk-512.png',
+  './icons/studydesk-maskable-512.png',
+  './icons/studydesk-180.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',

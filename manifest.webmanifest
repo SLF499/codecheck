@@ -1,17 +1,22 @@
 {
-  "name": "代码体检 · CodeCheck",
-  "short_name": "代码体检",
-  "description": "交作业前先做一次代码体检：AST 规则、doctest、冒烟测试、一键修复，全部在浏览器本地运行。",
+  "name": "StudyDesk · 个人 AI 学习工作台",
+  "short_name": "StudyDesk",
+  "description": "一个会把事做完的学习工作台：查资料、排计划、跑代码体检、设提醒，结果留在右侧工作区。",
   "lang": "zh-CN",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#07090d",
-  "theme_color": "#07090d",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f1e8",
+  "theme_color": "#f4f1e8",
+  "categories": ["productivity", "education"],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/studydesk-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/studydesk-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/studydesk-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "新任务", "url": "./index.html" },
+    { "name": "代码体检", "url": "./index.html?tab=code" }
   ]
 }
