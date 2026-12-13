@@ -1,11 +1,11 @@
-/*!
+﻿/*!
  * 代码体检 · sw.js
  * 应用壳预缓存；Pyodide（约 12MB）首次用到时再缓存，第二次打开秒开。
  * 更新版本时改 CACHE 的名字。
  */
 'use strict';
 
-const CACHE = 'studydesk-v11';
+const CACHE = 'studydesk-v12';
 const SHELL = [
   './',
   './index.html',
