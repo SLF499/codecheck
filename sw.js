@@ -5,7 +5,7 @@
  */
 'use strict';
 
-const CACHE = 'studydesk-v9';
+const CACHE = 'studydesk-v10';
 const SHELL = [
   './',
   './index.html',
