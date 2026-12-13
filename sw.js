@@ -5,7 +5,7 @@
  */
 'use strict';
 
-const CACHE = 'codecheck-v8';
+const CACHE = 'studydesk-v9';
 const SHELL = [
   './',
   './index.html',
@@ -17,6 +17,13 @@ const SHELL = [
   './class.js',
   './class-demo.json',
   './manifest.webmanifest',
+  './workbench.html',
+  './workbench.css',
+  './workbench.js',
+  './workbench.webmanifest',
+  './wb/store.js',
+  './wb/tools.js',
+  './wb/runtime.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
@@ -59,10 +66,10 @@ self.addEventListener('fetch', (event) => {
       fetch(req).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
+          caches.open(CACHE).then((cache) => cache.put(req, copy));
         }
         return res;
-      }).catch(() => caches.match('./index.html'))
+      }).catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
     );
     return;
   }
