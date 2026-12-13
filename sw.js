@@ -5,7 +5,7 @@
  */
 'use strict';
 
-const CACHE = 'studydesk-v10';
+const CACHE = 'studydesk-v11';
 const SHELL = [
   './',
   './index.html',
@@ -22,6 +22,7 @@ const SHELL = [
   './workbench.js',
   './workbench.webmanifest',
   './wb/store.js',
+  './wb/seed.js',
   './wb/tools.js',
   './wb/runtime.js',
   './icons/icon-192.png',

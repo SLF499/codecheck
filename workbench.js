@@ -23,6 +23,7 @@
     plan: S.activePlan(),
     review: data.reviews[0] || null,
     lastGoal: data.lastGoal || '',
+    packFilter: 'all',
     usedTools: [],
     toolEls: {}
   };
@@ -32,11 +33,13 @@
   var PRESETS = {
     exam: '明天下午考 Python，帮我复习可变默认参数和异常处理，并检查我写的作业。',
     review: '帮我检查一下作业，指出最可能扣分的 2 个地方，并给 3 个测试建议。',
-    plan: '今晚有 1.5 小时，帮我安排 Python 复习计划，并设一个 20:00 的提醒。'
+    plan: '今晚有 1.5 小时，帮我安排 Python 复习计划，并设一个 20:00 的提醒。',
+    broad: '用通俗的话解释 Transformer 的注意力机制，给我一个 30 分钟复习提纲；如果知识库不够，就生成一张通识知识卡。'
   };
 
   var TOOL_META = {
     search_notes: { icon: '🔎', label: 'search_notes' },
+    research_topic: { icon: '🧠', label: 'research_topic' },
     create_plan: { icon: '🗂', label: 'create_plan' },
     review_current_code: { icon: '🧪', label: 'review_current_code' },
     save_note: { icon: '📝', label: 'save_note' },
@@ -190,6 +193,48 @@
     }
   }
 
+  async function askResearcher(topic, angle) {
+    if (!data.settings.key) throw new Error('还没有配置 API Key');
+    var provider = new WBRuntime.Provider(data.settings);
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 60000);
+    var system = [
+      '你是 StudyDesk 的 AI 通识研究员。用中文把主题讲清楚，面向大学生。',
+      '只输出严格 JSON，不要 markdown 代码块，不要多余解释。JSON 字段：',
+      '{"title":"不超过24字","summary":"2-3句，先讲是什么，再讲为什么重要",',
+      '"key_points":["4条，每条不超过50字"],"example":"一个具体例子或类比",',
+      '"pitfalls":["3条常见误解或易错点"],"tags":["3个标签"]}',
+      '不要编造具体数字、论文引用或时间；有争议就写“存在不同观点”。'
+    ].join('\n');
+    var user = '主题：' + topic + (angle ? '\n角度：' + angle : '');
+    try {
+      var resp = await provider.chat([
+        { role: 'system', content: system },
+        { role: 'user', content: user }
+      ], [], ctrl.signal);
+      var text = String(resp.message.content || '').trim();
+      text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+      var card;
+      try {
+        card = JSON.parse(text);
+      } catch (e) {
+        var m = text.match(/\{[\s\S]*\}/);
+        if (!m) throw e;
+        card = JSON.parse(m[0]);
+      }
+      return {
+        title: String(card.title || topic).slice(0, 40),
+        summary: String(card.summary || text).slice(0, 600),
+        key_points: Array.isArray(card.key_points) ? card.key_points.slice(0, 6).map(String) : [],
+        example: String(card.example || '').slice(0, 400),
+        pitfalls: Array.isArray(card.pitfalls) ? card.pitfalls.slice(0, 4).map(String) : [],
+        tags: Array.isArray(card.tags) ? card.tags.slice(0, 4).map(String) : ['通识']
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   /* ------------------------------------------------------------------ 侧栏 */
   function renderSide() {
     renderPlan();
@@ -309,25 +354,140 @@
   }
 
   /* ------------------------------------------------------------------ 视图：知识库 */
+  function packCounts() {
+    var counts = {};
+    data.notes.forEach(function (n) { counts[n.pack || 'notes'] = (counts[n.pack || 'notes'] || 0) + 1; });
+    return counts;
+  }
+
+  function packName(id) {
+    var p = S.getPacks().filter(function (x) { return x.id === id; })[0];
+    if (p) return p.title;
+    if (id === 'notes') return '我的笔记';
+    if (id === 'imported') return '导入资料';
+    if (id === 'researcher') return 'AI 通识';
+    return '未分类';
+  }
+
+  function renderPacks() {
+    var counts = packCounts();
+    var filter = state.packFilter;
+    var html = '<button class="pack-card ' + (filter === 'all' ? 'active' : '') + '" data-pack="all"><b>全部</b><span>' + data.notes.length + ' 张</span></button>';
+    S.getPacks().forEach(function (p) {
+      var n = counts[p.id] || 0;
+      if (!n) return;
+      html += '<button class="pack-card ' + (filter === p.id ? 'active' : '') + '" data-pack="' + esc(p.id) + '" style="--pack-color:' + esc(p.color) + '">' +
+        '<b>' + esc(p.title) + '</b><span>' + n + ' 张</span></button>';
+    });
+    var mine = (counts.notes || 0) + (counts.imported || 0);
+    if (mine) {
+      html += '<button class="pack-card ' + (filter === 'mine' ? 'active' : '') + '" data-pack="mine" style="--pack-color:#94a3b8"><b>我的资料</b><span>' + mine + ' 张</span></button>';
+    }
+    if (counts.researcher) {
+      html += '<button class="pack-card ' + (filter === 'researcher' ? 'active' : '') + '" data-pack="researcher" style="--pack-color:#7dd3fc"><b>AI 通识</b><span>' + counts.researcher + ' 张</span></button>';
+    }
+    els.packStrip.innerHTML = html;
+  }
+
   function renderNotes() {
     var q = (els.notesSearch.value || '').trim().toLowerCase();
+    var pack = state.packFilter;
     var list = data.notes.filter(function (n) {
+      if (pack === 'mine') {
+        if (n.pack !== 'notes' && n.pack !== 'imported') return false;
+      } else if (pack !== 'all' && n.pack !== pack) {
+        return false;
+      }
       if (!q) return true;
       return (n.title + ' ' + n.content + ' ' + (n.tags || []).join(' ')).toLowerCase().indexOf(q) !== -1;
     });
-    els.notesCount.textContent = list.length + ' / ' + data.notes.length + ' 条';
+    els.notesCount.textContent = list.length + ' 条' + (pack !== 'all' ? ' · ' + packName(pack) : '');
+    renderPacks();
     if (!list.length) {
-      els.notesGrid.innerHTML = '<div class="side-empty" style="grid-column:1/-1;padding:20px">没有匹配的笔记。</div>';
+      els.notesGrid.innerHTML = '<div class="side-empty" style="grid-column:1/-1;padding:20px">没有匹配的知识卡。换个关键词，或导入自己的资料。</div>';
       return;
     }
     els.notesGrid.innerHTML = list.map(function (n) {
+      var src = n.source || '我的笔记';
+      var cls = src === '内置' ? 'builtin' : src === 'AI 通识' ? 'ai' : src === '导入' ? 'imported' : 'mine';
       return '<article class="note-card">' +
         '<button class="del" data-note-del="' + esc(n.id) + '" title="删除">×</button>' +
         '<h4>' + esc(n.title) + '</h4>' +
         '<p>' + esc(n.content) + '</p>' +
-        '<div class="note-tags">' + (n.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
+        '<div class="note-foot">' +
+          '<span class="note-src ' + cls + '">' + esc(src) + '</span>' +
+          '<div class="note-tags">' + (n.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
+        '</div>' +
       '</article>';
     }).join('');
+  }
+
+  function readFileText(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(String(reader.result || '')); };
+      reader.onerror = reject;
+      reader.readAsText(file);
+    });
+  }
+
+  async function importNotesFiles(files) {
+    var added = 0;
+    var skipped = 0;
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      if (f.size > 2 * 1024 * 1024) { skipped++; continue; }
+      var text = await readFileText(f);
+      var baseName = f.name.replace(/\.[^.]+$/, '');
+      if (/\.json$/i.test(f.name)) {
+        var parsed;
+        try { parsed = JSON.parse(text); } catch (e) { skipped++; continue; }
+        var arr = Array.isArray(parsed) ? parsed : (parsed.notes || []);
+        arr.forEach(function (n) {
+          if (!n || !n.content) return;
+          S.addNote({
+            title: n.title || baseName,
+            content: n.content,
+            tags: n.tags || ['导入'],
+            pack: 'imported',
+            source: '导入'
+          });
+          added++;
+        });
+        continue;
+      }
+      var sections = text.split(/\n(?=#{1,3}\s+)/).filter(function (s) { return s.trim(); });
+      if (sections.length > 1) {
+        sections.forEach(function (sec) {
+          var lines = sec.split('\n');
+          var title = lines[0].replace(/^#{1,3}\s*/, '').trim() || baseName;
+          var content = lines.slice(1).join('\n').trim() || sec;
+          S.addNote({ title: title, content: content, tags: ['导入'], pack: 'imported', source: '导入' });
+          added++;
+        });
+      } else {
+        var chunks = [];
+        for (var p = 0; p < text.length; p += 5500) chunks.push(text.slice(p, p + 5500));
+        chunks.forEach(function (chunk, idx) {
+          S.addNote({
+            title: chunks.length > 1 ? baseName + '（' + (idx + 1) + '）' : baseName,
+            content: chunk,
+            tags: ['导入'],
+            pack: 'imported',
+            source: '导入'
+          });
+          added++;
+        });
+      }
+    }
+    if (added) {
+      state.packFilter = 'imported';
+      renderNotes();
+      renderSide();
+      toast('已导入 ' + added + ' 张知识卡' + (skipped ? '，跳过 ' + skipped + ' 个文件' : ''));
+    } else {
+      toast(skipped ? '没有导入：文件为空或格式不支持' : '没有可导入的内容', 'error');
+    }
   }
 
   /* ------------------------------------------------------------------ 视图：提醒 */
@@ -362,6 +522,7 @@
   function argSummary(name, args) {
     args = args || {};
     if (name === 'search_notes') return 'query: ' + (args.query || '');
+    if (name === 'research_topic') return 'topic: ' + (args.topic || '') + (args.angle ? ' · ' + args.angle : '');
     if (name === 'create_plan') {
       var n = Array.isArray(args.tasks) ? args.tasks.length : 0;
       return 'goal: ' + (args.goal || '') + ' · ' + n + ' 个任务';
@@ -422,6 +583,9 @@
       var rs = result.results || [];
       if (!rs.length) return '知识库里没有直接匹配的笔记。';
       return '找到 <b>' + rs.length + '</b> 条笔记：' + rs.map(function (r) { return esc(r.title); }).join('、');
+    }
+    if (name === 'research_topic') {
+      return '生成知识卡《<b>' + esc(result.title) + '</b>》· ' + (result.keyPoints || []).length + ' 个要点 · 已存进知识库';
     }
     if (name === 'create_plan') {
       return '已生成 <b>' + (result.tasks || []).length + '</b> 个任务，共 <b>' + (result.totalMinutes || 0) + '</b> 分钟。';
@@ -671,17 +835,19 @@
       '你的任务不是聊天，而是把目标拆成可执行任务，并调用工具留下可以继续用的产物。',
       '',
       '当前时间：' + now.toLocaleString('zh-CN', { hour12: false }) + '（周' + weekday + '）',
+      '知识库：' + S.getPacks().length + ' 个知识包，共 ' + data.notes.length + ' 张知识卡（内置 + 导入 + AI 通识）。',
       '当前计划：' + planText,
       '最近一次代码体检：' + reviewText,
       '',
       '你必须遵守：',
-      '1. 先调用 search_notes 查已有笔记（至少一次，query 从目标里提取；可以查两次）。',
-      '2. 任何学习目标都要调用 create_plan，生成 3–6 个任务，每个任务带预计分钟数。',
-      '3. 目标里出现「作业 / 代码 / 检查 / 体检」时，必须调用 review_current_code（它读取右侧编辑器里的代码）。',
-      '4. 目标里出现「考试 / 今晚 / 明天 / 几点 / 提醒」时，必须调用 schedule_reminder。',
-      '5. 得到值得复用的结论时，调用 save_note 存进知识库。',
-      '6. 最多 6 步；工具失败就说明原因并继续，不要卡住。',
-      '7. 最终用中文 3–5 句总结：先讲结论，再讲下一步；不要复述工具 JSON，不要编造没有调用过的结果。',
+      '1. 先调用 search_notes 查已有知识（至少一次，query 从目标里提取；可以查两次）。',
+      '2. 如果问题涉及通识/跨学科/新概念，而笔记不足以回答，调用 research_topic 让「AI 通识研究员」生成一张结构化知识卡（它会自动存进知识库）。',
+      '3. 任何学习目标都要调用 create_plan，生成 3–6 个任务，每个任务带预计分钟数。',
+      '4. 目标里出现「作业 / 代码 / 检查 / 体检」时，必须调用 review_current_code（它读取右侧编辑器里的代码）。',
+      '5. 目标里出现「考试 / 今晚 / 明天 / 几点 / 提醒」时，必须调用 schedule_reminder。',
+      '6. 得到值得复用的新结论时，调用 save_note 存进知识库；research_topic 已经保存的卡不要重复存。',
+      '7. 最多 6 步；工具失败就说明原因并继续，不要卡住。',
+      '8. 最终用中文 3–5 句总结：先讲结论，再讲下一步；不要复述工具 JSON，不要编造没有调用过的结果。',
       '',
       '风格：像一个靠谱的学习搭子，具体、不废话。'
     ].join('\n');
@@ -691,6 +857,7 @@
     return {
       getCode: function () { return state.code; },
       reviewCode: reviewCode,
+      askResearcher: askResearcher,
       onPlan: function (plan) {
         state.plan = plan;
         renderSide();
@@ -755,6 +922,7 @@
         signal: state.controller.signal,
         getCode: function () { return state.code; },
         reviewCode: reviewCode,
+        askResearcher: askResearcher,
         onPlan: function (plan) { state.plan = plan; renderSide(); toast('计划已生成：' + plan.tasks.length + ' 项'); },
         onReview: function (r) {
           state.review = {
@@ -860,6 +1028,18 @@
 
     els.notesSearch.addEventListener('input', renderNotes);
     els.btnNewNote.addEventListener('click', openNoteModal);
+    els.packStrip.addEventListener('click', function (e) {
+      var card = e.target.closest('[data-pack]');
+      if (!card) return;
+      state.packFilter = card.dataset.pack;
+      renderNotes();
+    });
+    els.btnImportNotes.addEventListener('click', function () { els.notesFile.click(); });
+    els.notesFile.addEventListener('change', function () {
+      var files = Array.prototype.slice.call(this.files || []);
+      if (files.length) importNotesFiles(files).catch(function (err) { toast('导入失败：' + err.message, 'error'); });
+      this.value = '';
+    });
     els.notesGrid.addEventListener('click', function (e) {
       var del = e.target.closest('[data-note-del]');
       if (!del) return;
@@ -957,6 +1137,9 @@
       btnOpenCode: $('#btnOpenCode'),
       noteCard: $('#noteCard'),
       notesSearch: $('#notesSearch'),
+      packStrip: $('#packStrip'),
+      btnImportNotes: $('#btnImportNotes'),
+      notesFile: $('#notesFile'),
       notesCount: $('#notesCount'),
       notesGrid: $('#notesGrid'),
       btnNewNote: $('#btnNewNote'),

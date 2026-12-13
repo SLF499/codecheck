@@ -7,54 +7,37 @@
 
   var KEY = 'studydesk.v1';
 
-  var SEED_NOTES = [
-    {
-      id: 'seed-1', title: '可变默认参数', tags: ['Python', '易错'],
-      content: '默认参数在函数定义时只求值一次。def f(x=[]) 会让所有调用共享同一个列表。\n正确写法：def f(x=None):\n    if x is None:\n        x = []',
-      createdAt: Date.now() - 86400000 * 2
-    },
-    {
-      id: 'seed-2', title: '异常处理三条原则', tags: ['Python', '异常'],
-      content: '1）不要裸 except；2）捕获具体异常；3）不要静默 pass。\n推荐：\n try:\n     ...\n except ValueError as e:\n     logging.exception(e)',
-      createdAt: Date.now() - 86400000 * 2
-    },
-    {
-      id: 'seed-3', title: 'doctest 怎么写', tags: ['测试', 'Python'],
-      content: '在函数 docstring 里写交互示例：\n>>> add(1, 2)\n3\n然后运行 python -m doctest -v file.py。',
-      createdAt: Date.now() - 86400000
-    },
-    {
-      id: 'seed-4', title: '覆盖率怎么看', tags: ['测试'],
-      content: '行覆盖率 = 实际执行到的语句行 / 总语句行。覆盖率高不代表逻辑对，但覆盖率低一定说明有代码没跑到。',
-      createdAt: Date.now() - 86400000
-    },
-    {
-      id: 'seed-5', title: '考试时间分配', tags: ['考试', '方法'],
-      content: '先做会做的 60%，再回头攻难题；最后留 10 分钟检查拼写、边界和空输入。',
-      createdAt: Date.now() - 86400000 * 3
-    },
-    {
-      id: 'seed-6', title: 'Python 考试高频', tags: ['考试', 'Python'],
-      content: '可变默认参数、浅拷贝/深拷贝、异常处理、文件编码、列表推导、作用域、is 与 == 的区别。',
-      createdAt: Date.now() - 86400000 * 3
-    }
-  ];
+  var SEED_PACKS = (window.WB_SEED && window.WB_SEED.packs) || [];
+  var SEED_NOTES = ((window.WB_SEED && window.WB_SEED.notes) || []).map(function (n) {
+    return Object.assign({}, n, { source: n.source || '内置' });
+  });
 
   function defaults() {
     return {
-      version: 1,
+      version: 2,
       settings: {
         base: 'https://api.deepseek.com',
         model: 'deepseek-v4-flash',
         key: '',
         thinkOff: true
       },
-      notes: SEED_NOTES.slice(),
+      notes: SEED_NOTES.map(function (n) { return Object.assign({}, n); }),
       plans: [],
       reminders: [],
       reviews: [],
       lastGoal: ''
     };
+  }
+
+  function mergeSeeds(notes) {
+    var titles = {};
+    notes.forEach(function (n) { titles[String(n.title || '').trim()] = true; });
+    SEED_NOTES.forEach(function (n) {
+      if (!titles[n.title]) notes.push(Object.assign({}, n));
+    });
+    return notes.map(function (n) {
+      return Object.assign({ pack: 'notes', source: '我的笔记' }, n);
+    });
   }
 
   var data = null;
@@ -66,10 +49,12 @@
       var d = JSON.parse(raw);
       if (!d || typeof d !== 'object') return defaults();
       var base = defaults();
+      var notes = Array.isArray(d.notes) ? d.notes.slice() : base.notes;
+      if ((d.version || 1) < 2) notes = mergeSeeds(notes);
       return {
-        version: 1,
+        version: 2,
         settings: Object.assign(base.settings, d.settings || {}),
-        notes: Array.isArray(d.notes) ? d.notes : base.notes,
+        notes: notes,
         plans: Array.isArray(d.plans) ? d.plans : [],
         reminders: Array.isArray(d.reminders) ? d.reminders : [],
         reviews: Array.isArray(d.reviews) ? d.reviews : [],
@@ -101,6 +86,8 @@
 
   function get() { return data; }
 
+  function getPacks() { return SEED_PACKS.slice(); }
+
   function updateSettings(patch) {
     Object.assign(data.settings, patch);
     save();
@@ -110,8 +97,10 @@
     var note = {
       id: uid('note'),
       title: String(input.title || '未命名笔记').slice(0, 60),
-      content: String(input.content || '').slice(0, 4000),
+      content: String(input.content || '').slice(0, 6000),
       tags: Array.isArray(input.tags) ? input.tags.map(function (t) { return String(t).slice(0, 16); }).slice(0, 6) : [],
+      pack: input.pack || 'notes',
+      source: input.source || '我的笔记',
       createdAt: Date.now()
     };
     data.notes.unshift(note);
@@ -238,6 +227,7 @@
   window.WBStore = {
     init: init,
     get: get,
+    getPacks: getPacks,
     save: save,
     uid: uid,
     updateSettings: updateSettings,

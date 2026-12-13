@@ -72,6 +72,7 @@
             <button class="preset" type="button" data-preset="exam">明天考试</button>
             <button class="preset" type="button" data-preset="review">检查作业</button>
             <button class="preset" type="button" data-preset="plan">今晚复习</button>
+            <button class="preset" type="button" data-preset="broad">通识问答</button>
           </div>
           <button class="run-btn" id="btnRun" type="button">
             <span>开始执行</span>
@@ -100,11 +101,15 @@
     <!-- 知识库 -->
     <section class="wb-view" id="view-notes" hidden>
       <div class="view-head">
-        <div><span class="kicker">MEMORY</span><h2>知识库</h2><p>Agent 会先查这里；重要结论也会写回来。</p></div>
-        <button class="btn-primary" id="btnNewNote" type="button">新建笔记</button>
+        <div><span class="kicker">MEMORY</span><h2>知识库</h2><p>8 个知识包 + 你的资料 + AI 通识卡；Agent 规划前会先检索这里。</p></div>
+        <div class="view-actions">
+          <button class="btn-ghost" id="btnImportNotes" type="button">导入资料</button>
+          <button class="btn-primary" id="btnNewNote" type="button">新建笔记</button>
+        </div>
       </div>
+      <div class="pack-strip" id="packStrip"></div>
       <div class="notes-toolbar">
-        <input id="notesSearch" type="search" placeholder="搜索标题 / 内容 / 标签">
+        <input id="notesSearch" type="search" placeholder="搜索标题 / 内容 / 标签，例如：Transformer、二分、极限">
         <span id="notesCount" class="muted"></span>
       </div>
       <div class="notes-grid" id="notesGrid"></div>
@@ -191,6 +196,7 @@
 
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 <input type="file" id="codeFile" accept=".py,text/x-python" hidden>
+<input type="file" id="notesFile" accept=".md,.txt,.markdown,.json,text/plain,application/json" multiple hidden>
 
 <script src="vendor/codemirror/lib/codemirror.js"></script>
 <script src="vendor/codemirror/mode/python/python.js"></script>
@@ -198,6 +204,7 @@
 <script src="vendor/codemirror/addon/edit/matchbrackets.js"></script>
 <script src="vendor/codemirror/addon/selection/active-line.js"></script>
 <script src="./pyodide/pyodide.js"></script>
+<script src="wb/seed.js"></script>
 <script src="wb/store.js"></script>
 <script src="wb/tools.js"></script>
 <script src="wb/runtime.js"></script>

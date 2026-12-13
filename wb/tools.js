@@ -73,6 +73,43 @@
         }
       },
       {
+        name: 'research_topic',
+        description: '当知识库没有足够内容时，调用「AI 通识研究员」生成一张结构化知识卡（概念、要点、例子、易错点），并自动存进知识库。适合通识/跨学科/新概念问题。',
+        parameters: {
+          type: 'object',
+          properties: {
+            topic: { type: 'string', description: '要研究的主题，例如「Transformer 注意力机制」' },
+            angle: { type: 'string', description: '可选：从什么角度讲，例如「通俗解释 + 考试重点」' }
+          },
+          required: ['topic']
+        },
+        timeout: 90000,
+        handler: async function (args) {
+          if (!context.askResearcher) return { error: '通识研究员不可用，请先在设置里配置 Key' };
+          var card = await context.askResearcher(args.topic, args.angle);
+          var content = card.summary + '\n\n要点：\n' + (card.key_points || []).map(function (p, i) { return (i + 1) + '. ' + p; }).join('\n') +
+            (card.example ? '\n\n例子：' + card.example : '') +
+            (card.pitfalls && card.pitfalls.length ? '\n\n易错：\n' + card.pitfalls.map(function (p) { return '· ' + p; }).join('\n') : '') +
+            '\n\n（AI 通识卡，由模型生成；关键结论建议再核对教材/老师。）';
+          var note = S.addNote({
+            title: card.title || args.topic,
+            content: content,
+            tags: (card.tags || []).concat(['AI 通识']).slice(0, 6),
+            pack: 'researcher',
+            source: 'AI 通识'
+          });
+          context.onNotes();
+          return {
+            noteId: note.id,
+            title: note.title,
+            summary: card.summary,
+            keyPoints: card.key_points || [],
+            pitfalls: card.pitfalls || [],
+            saved: true
+          };
+        }
+      },
+      {
         name: 'create_plan',
         description: '把学习目标拆成可执行的任务清单，显示在右侧「今日计划」。任务要具体、带预计分钟数。',
         parameters: {

@@ -44,6 +44,37 @@ StudyDesk 把这些串成一个闭环：**目标 → 计划 → 工具执行 →
 
 > 没有 Key 时，笔记、计划、提醒仍可用；Agent 执行会提示先去设置。
 
+### 换一个“通识”目标
+
+点「通识问答」预设：
+
+> 用通俗的话解释 Transformer 的注意力机制，给我一个 30 分钟复习提纲；如果知识库不够，就生成一张通识知识卡。
+
+Agent 会先搜知识库，发现只有一张概括卡，就调用 `research_topic` 让「AI 通识研究员」生成一张新卡（QKV 类比、softmax、多头、位置编码、易错点），自动入库；再排 30 分钟计划。
+
+---
+
+## 知识库：61 张卡 + 按需研究
+
+工作台不是只带 6 条示例笔记：
+
+![知识库](screenshots/wb-knowledge-hub.png)
+
+- **8 个知识包**：Python、算法与数据结构、高数/线代/概率、英语、学习方法、AI/LLM、求职面试、写作与通识；
+- **61 张内置知识卡**：每张都是可检索的短卡，不是百科全文；
+- **导入资料**：支持 `.md` / `.txt` / `.json`，按标题自动拆成多张卡；
+- **AI 通识研究员**：知识库没有的通识/跨学科问题，`research_topic` 现场生成结构化知识卡（概念、要点、例子、易错点）并入库；
+- **记忆检索**：标题 6 分、标签 4 分、正文 2 分的关键词打分，取前 4 条。
+
+**为什么不是“把 AI 所有知识装进本地”？** 不现实，也没必要。真正的全面性是四层：
+
+1. **模型通识**：DeepSeek 本身的世界知识，负责开放问题；
+2. **精选知识卡**：61 张高频考点/概念，负责“考试和复习”；
+3. **你的资料**：教材/笔记导入，负责“这门课”；
+4. **按需研究 + 记忆**：不会的现场生成卡，学过的存下来。
+
+专业结论仍然建议核对教材/老师；知识卡上会标来源（内置 / 导入 / AI 通识 / 我的笔记）。
+
 ---
 
 ## 为什么不是“API + 聊天口”
@@ -77,9 +108,10 @@ StudyDesk 把这些串成一个闭环：**目标 → 计划 → 工具执行 →
        ▼
 ┌──────────────────────────────────────────┐
 │  Tool Registry（wb/tools.js）             │
-│  search_notes / create_plan               │
-│  review_current_code / save_note          │
-│  schedule_reminder / get_current_time     │
+│  search_notes / research_topic            │
+│  create_plan / review_current_code        │
+│  save_note / schedule_reminder            │
+│  get_current_time                         │
 └──────┬───────────────────────────────────┘
        ▼
 ┌──────────────────────────────┐
@@ -102,8 +134,9 @@ StudyDesk 把这些串成一个闭环：**目标 → 计划 → 工具执行 →
 | `workbench.css` | 深色工作台主题 |
 | `workbench.js` | UI 控制器、工具上下文、渲染、提醒轮询 |
 | `wb/runtime.js` | 迷你 Agent Runtime：Provider + 工具循环 + 事件 |
-| `wb/tools.js` | 6 个工具的 JSON Schema 与执行器 |
-| `wb/store.js` | 本地数据、种子笔记、计划/提醒/体检记录 |
+| `wb/tools.js` | 7 个工具的 JSON Schema 与执行器 |
+| `wb/seed.js` | 8 个知识包、61 张内置知识卡 |
+| `wb/store.js` | 本地数据、迁移、计划/提醒/体检记录 |
 | `analyzer.py` | 代码体检分析器（与 CodeCheck 共用） |
 | `workbench.webmanifest` | PWA 清单 |
 
@@ -113,7 +146,8 @@ StudyDesk 把这些串成一个闭环：**目标 → 计划 → 工具执行 →
 - **关闭思考**：DeepSeek V4 默认把 token 花在 reasoning 上，`content` 可能为空；Runtime 默认 `thinking:{type:'disabled'}`，并在空正文时给出可操作提示；
 - **工具注册表**：每个工具都有 JSON Schema、超时、错误包装；工具失败不会中断整个 Agent；
 - **真实执行**：`review_current_code` 用 Pyodide 在浏览器内跑 CPython + `analyzer.py`，代码不出本机；
-- **本地记忆**：关键词打分检索 + 写入；Agent 每次规划前先查；
+- **本地记忆**：61 张卡的本地检索 + 关键词打分；Agent 每次规划前先查；
+- **AI 通识研究员**：`research_topic` 内部再调一次模型，生成结构化知识卡并入库；这是“多 Agent 分工”的雏形；
 - **提醒**：`parseWhen` 解析「今晚 20:00 / 明天 09:00 / 2026-12-14T09:00」，页面开着时轮询触发 `Notification`；
 - **可替换 Runtime**：Provider 和 Tool 接口是独立的，学长如果提供 Super Agent 的具体框架，可以替换 Runtime/Provider，工具和 UI 不动。
 
