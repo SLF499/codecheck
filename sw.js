@@ -1,40 +1,26 @@
-﻿/*!
- * 代码体检 · sw.js
+/*!
+ * StudyDesk · sw.js
  * 应用壳预缓存；Pyodide（约 12MB）首次用到时再缓存，第二次打开秒开。
- * 更新版本时改 CACHE 的名字。
  */
 'use strict';
 
-const CACHE = 'studydesk-v13';
+const CACHE = 'studydesk-v14';
 const SHELL = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
-  './analyzer.py',
-  './class.html',
-  './class.css',
-  './class.js',
-  './class-demo.json',
-  './manifest.webmanifest',
   './workbench.html',
   './desk.css',
   './desk.js',
-  './workbench.css',
-  './workbench.js',
-  './workbench.webmanifest',
-  './wb/store.js',
+  './manifest.webmanifest',
+  './analyzer.py',
   './wb/seed.js',
+  './wb/store.js',
   './wb/tools.js',
   './wb/runtime.js',
-  './icons/icon-192.png',
   './icons/studydesk-192.png',
   './icons/studydesk-512.png',
   './icons/studydesk-maskable-512.png',
   './icons/studydesk-180.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png',
   './vendor/codemirror/lib/codemirror.js',
   './vendor/codemirror/lib/codemirror.css',
   './vendor/codemirror/mode/python/python.js',
